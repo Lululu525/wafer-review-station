@@ -2,7 +2,7 @@
 
 ## 線上 Demo（任何電腦打開網址即可）
 - **程式碼 Demo（Google Colab）**：[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lululu525/wafer-review-station/blob/main/02_live_demo.ipynb)　打開後按「執行階段 → 全部執行」
-- **工作站網頁（Streamlit Community Cloud）**：部署在 share.streamlit.io，入口檔案 `app.py`
+- **工作站網頁（Streamlit）**：https://wafer-review-station.streamlit.app　（一段時間沒人用會休眠，打開後按「Yes, get this app back up」等約 30 秒）
 
 
 用 WM-811K 晶圓圖資料，模擬晶圓廠良率工程部門的日常：每天幾千片晶圓圖要分類缺陷圖樣，
