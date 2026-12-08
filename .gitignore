@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+data/
+*.pkl
+.ipynb_checkpoints/
+diag_*

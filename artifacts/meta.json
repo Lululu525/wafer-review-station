@@ -1,0 +1,20 @@
+{
+  "classes": [
+    "none",
+    "Center",
+    "Donut",
+    "Edge-Loc",
+    "Edge-Ring",
+    "Loc",
+    "Near-full",
+    "Random",
+    "Scratch"
+  ],
+  "temperature": 0.7211150527000427,
+  "img": 64,
+  "n_test": 34447,
+  "test_accuracy": 0.9611867506604349,
+  "test_macro_f1": 0.8341892709544478,
+  "val_macro_f1": 0.8386480736383136,
+  "source": "LSWMD.pkl"
+}

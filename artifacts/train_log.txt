@@ -1,0 +1,159 @@
+START 2026/12/08 �g�G 18:34:15.10 
+[1/4] creating venv 
+[2/4] installing torch cu126 
+Looking in indexes: https://download.pytorch.org/whl/cu126
+Collecting torch
+  Downloading https://download-r2.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp312-cp312-win_amd64.whl.metadata (37 kB)
+Requirement already satisfied: filelock in c:\users\user\anaconda3\lib\site-packages (from torch) (3.13.1)
+Requirement already satisfied: typing-extensions>=4.10.0 in c:\users\user\anaconda3\lib\site-packages (from torch) (4.11.0)
+Collecting setuptools>=77.0.3 (from torch)
+  Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy>=1.13.3 (from torch)
+  Using cached sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Requirement already satisfied: networkx>=2.5.1 in c:\users\user\anaconda3\lib\site-packages (from torch) (3.3)
+Requirement already satisfied: jinja2 in c:\users\user\anaconda3\lib\site-packages (from torch) (3.1.4)
+Requirement already satisfied: fsspec>=0.8.5 in c:\users\user\anaconda3\lib\site-packages (from torch) (2024.6.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in c:\users\user\anaconda3\lib\site-packages (from sympy>=1.13.3->torch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\user\anaconda3\lib\site-packages (from jinja2->torch) (2.1.3)
+Downloading https://download-r2.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp312-cp312-win_amd64.whl (2602.8 MB)
+Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl (1.3 MB)
+Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Installing collected packages: sympy, setuptools, torch
+  Attempting uninstall: sympy
+    Found existing installation: sympy 1.13.2
+    Not uninstalling sympy at c:\users\user\anaconda3\lib\site-packages, outside environment C:\Users\USER\Desktop\wafer_gpu\.venv
+    Can't uninstall 'sympy'. No files were found to uninstall.
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 75.1.0
+    Not uninstalling setuptools at c:\users\user\anaconda3\lib\site-packages, outside environment C:\Users\USER\Desktop\wafer_gpu\.venv
+    Can't uninstall 'setuptools'. No files were found to uninstall.
+Successfully installed setuptools-78.1.0 sympy-1.14.0 torch-2.14.1+cu126
+[3/4] checking GPU 
+torch 2.14.1+cu126 CUDA True NVIDIA GeForce RTX 3050 Ti Laptop GPU
+[4/4] training 
+
+===== cell 1 =====
+
+===== cell 2 =====
+
+===== cell 4 =====
+DATA_PATH = C:\Users\USER\Desktop\wafer_gpu\data\LSWMD.pkl (2.10 GB)
+
+===== cell 6 =====
+(811457, 6)
+['waferMap', 'dieSize', 'lotName', 'waferIndex', 'trianTestLabel', 'failureType']
+
+===== cell 8 =====
+未標註：638,507 片（抽 1,940 個 lot、30,012 片當作新進線晶圓）
+有標註：172,950 片，lot 數：10,762
+label
+none         147431
+Edge-Ring      9680
+Edge-Loc       5189
+Center         4294
+Loc            3593
+Scratch        1193
+Random          866
+Donut           555
+Near-full       149
+
+===== cell 10 =====
+0/172,950
+50,000/172,950
+100,000/172,950
+150,000/172,950
+(172950, 64, 64) [147431   4294    555   5189   9680   3593    149    866   1193]
+
+===== cell 12 =====
+train 121,231 片  7,532 lots  缺陷比例 14.6%
+val    17,272 片  1,077 lots  缺陷比例 16.4%
+test   34,447 片  2,153 lots  缺陷比例 14.5%
+
+===== cell 14 =====
+device: cuda
+epoch  1  loss 1.4361  val acc 0.9182  val macro-F1 0.4607
+epoch  2  loss 0.9533  val acc 0.9440  val macro-F1 0.5405
+epoch  3  loss 0.7375  val acc 0.8499  val macro-F1 0.5484
+epoch  4  loss 0.6135  val acc 0.9518  val macro-F1 0.7013
+epoch  5  loss 0.5059  val acc 0.9209  val macro-F1 0.6187
+epoch  6  loss 0.4499  val acc 0.1312  val macro-F1 0.3802
+epoch  7  loss 0.4040  val acc 0.8831  val macro-F1 0.6968
+epoch  8  loss 0.3697  val acc 0.9551  val macro-F1 0.7898
+epoch  9  loss 0.3479  val acc 0.8919  val macro-F1 0.6504
+epoch 10  loss 0.3221  val acc 0.9677  val macro-F1 0.8008
+epoch 11  loss 0.3083  val acc 0.9223  val macro-F1 0.7701
+epoch 12  loss 0.2914  val acc 0.9565  val macro-F1 0.8160
+epoch 13  loss 0.2789  val acc 0.9639  val macro-F1 0.8311
+epoch 14  loss 0.2678  val acc 0.9653  val macro-F1 0.8360
+epoch 15  loss 0.2610  val acc 0.9647  val macro-F1 0.8386
+best val macro-F1: 0.8386
+
+===== cell 16 =====
+T = 0.721   ECE 校正前 0.0348 → 校正後 0.0068
+
+===== cell 18 =====
+              precision    recall  f1-score   support
+
+        none      0.993     0.973     0.983     29466
+      Center      0.778     0.913     0.840       908
+       Donut      0.779     0.876     0.825       121
+    Edge-Loc      0.725     0.850     0.782      1025
+   Edge-Ring      0.968     0.978     0.973      1746
+         Loc      0.649     0.715     0.680       772
+   Near-full      0.806     0.967     0.879        30
+      Random      0.830     0.936     0.880       156
+     Scratch      0.546     0.852     0.665       223
+
+    accuracy                          0.961     34447
+   macro avg      0.786     0.896     0.834     34447
+weighted avg      0.966     0.961     0.963     34447
+
+cell18:14: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+
+門檻 τ | 自動處理比例 | 自動處理部分錯判率
+ 0.50 |    98.8%   | 3.26%
+ 0.70 |    95.5%   | 1.92%
+ 0.80 |    93.2%   | 1.34%
+ 0.90 |    89.5%   | 0.71%
+ 0.95 |    85.1%   | 0.37%
+ 0.99 |    64.7%   | 0.08%
+
+===== cell 20 =====
+{
+  "classes": [
+    "none",
+    "Center",
+    "Donut",
+    "Edge-Loc",
+    "Edge-Ring",
+    "Loc",
+    "Near-full",
+    "Random",
+    "Scratch"
+  ],
+  "temperature": 0.7211150527000427,
+  "img": 64,
+  "n_test": 34447,
+  "test_accuracy": 0.9611867506604349,
+  "test_macro_f1": 0.8341892709544478,
+  "val_macro_f1": 0.8386480736383136,
+  "source": "LSWMD.pkl"
+}
+['confusion_matrix.png', 'maps.npz', 'meta.json', 'predictions.csv', 'wafer_cnn.pt']
+
+===== cell 22 =====
+未標註晶圓的模型判定分布：
+ pred
+none         20822
+Loc           4747
+Edge-Loc      1522
+Center        1130
+Edge-Ring      712
+Random         484
+Scratch        464
+Near-full      113
+Donut           18
+τ=0.8: 自動打 label 64.2%，需人工確認 35.8%
+τ=0.9: 自動打 label 54.1%，需人工確認 45.9%
+τ=0.95: 自動打 label 45.5%，需人工確認 54.5%
+FINISHED 2026/12/08 �g�G 18:49:05.55 
