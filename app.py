@@ -146,6 +146,15 @@ tabs = st.tabs(["📊 今日總覽", "🎚️ 門檻決策", "🔍 複判佇列"
 
 # ---------- 今日總覽 ----------
 with tabs[0]:
+    # 今天缺陷最多的 lot：已複判用人工結果，其餘用 AI 判定
+    lot_def = (batch.assign(缺陷=batch["final"] != core.NONE)
+               .groupby("lot").agg(片數=("缺陷", "size"), 缺陷片數=("缺陷", "sum"))
+               .sort_values(["缺陷片數", "片數"], ascending=False))
+    top_lot, top = lot_def.index[0], lot_def.iloc[0]
+    top_cls = batch.loc[(batch["lot"] == top_lot) & (batch["final"] != core.NONE), "final"].value_counts()
+    st.warning(f"🚩 今天缺陷最多的 lot：**{top_lot}**　{int(top['缺陷片數'])}／{int(top['片數'])} 片有缺陷"
+               + (f"，以 {top_cls.index[0]} 為主" if len(top_cls) else "") + "　→ 建議優先到「良率看板」追查")
+
     r = core.evaluate(batch, batch["auto"].to_numpy(), P)
     c = st.columns(6)
     c[0].metric(f"自動放行（{1 - r['review_rate']:.1%}）", f"{r['n_auto']:,} 片")
