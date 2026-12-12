@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>夜班複判：晶圓不睡覺</title>
 <meta name="claude:search" content="一款晶圓廠夜班的網頁劇情小遊戲：玩家扮演複判工程師，在控制室裡跟交班學姊、值班主管、設備工程師對話，依「下一步」提示完成工作，接聽產線來電、設定 AI 自動放行門檻、逐片複判 AI 沒把握的晶圓圖、從良率看板推測該追查的製程，下班時拿到 9:16 結算圖卡。晶圓圖與 AI 判斷來自 WM-811K 與實際訓練的 CNN。屬於「某職業的一天」類型的模擬劇情遊戲。">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +37,11 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 #room{position:fixed;inset:0;display:grid;place-items:center;padding:108px 10px 20px}
 #room svg{width:100%;height:100%;max-width:1200px}
 @media(max-width:760px){#room{display:block;overflow-x:auto;overflow-y:hidden;padding:104px 0 12px;scroll-behavior:smooth}#room svg{width:auto;height:calc(100% - 4px);min-width:0;max-width:none;aspect-ratio:2/1;display:block}}
+#room.is3d{padding:0;display:block}#room.is3d>svg{display:none}#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#tags3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag3{position:absolute;left:0;top:0;font:600 12.5px "Noto Sans TC",sans-serif;color:#e9f1f3;background:rgba(8,19,26,.78);border:1px solid rgba(255,255,255,.12);padding:2px 8px;border-radius:6px;white-space:nowrap}.tag3.me{background:var(--brand);color:var(--on-brand);border:0}
+.bang3{position:absolute;left:0;top:0;font:900 40px "Chakra Petch",sans-serif;color:var(--led);text-shadow:0 0 0 #2a1d00,0 2px 0 #2a1d00,0 0 12px rgba(255,201,74,.6)}
+.near3{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .hot{cursor:pointer}.hot .hl{fill:none;stroke:var(--led);stroke-width:4;opacity:0;transition:opacity .2s}
 .hot:hover .hl,.hot:focus .hl,.hot.on .hl{opacity:1}
 .hot:focus{outline:none}
@@ -55,7 +61,7 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .real{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,var(--surface2));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));font-size:13.5px;line-height:1.6}.real b{display:block;font-size:12px;color:var(--brand);margin-bottom:2px}
 .rbar{display:flex;gap:4px;margin:10px 0 4px}.rbar i{flex:1;height:5px;border-radius:3px;background:#2c414b}.rbar i.on{background:var(--led)}
 .chip{display:inline-flex;align-items:center;gap:6px;font:600 12px "Chakra Petch","Noto Sans TC",monospace;color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:3px 8px;background:color-mix(in srgb,var(--bad) 10%,transparent)}.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bad);animation:pl 1s infinite}
-@media(max-width:560px){.chip{display:none!important}}
+@media(max-width:560px){.chip{display:none!important}.hud{gap:6px;padding:8px 10px}.hud>div:first-child{flex:none}.hud .clk{font-size:20px}.hud .note{display:none}.money b{font-size:15px}.money span{font-size:10px}.hud .btn-g{padding:4px 8px;font-size:13px;min-height:36px}}
 .choice{display:grid;gap:8px;margin-top:10px}.choice .btn{text-align:left}
 .tip{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:200px;width:min(520px,calc(100% - 24px));background:var(--surface);border:2px solid var(--brand);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .tip b{display:block;margin-bottom:2px}
@@ -99,6 +105,11 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .opt{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2);text-align:left;display:grid;gap:6px}
 .opt[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface2))}
 .opt big{font:700 34px "Chakra Petch",monospace;color:var(--brand)}
+.lotmini{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:8px}.lotmini canvas{width:100%;aspect-ratio:1;background:#0f1d26;border-radius:6px;border:2px solid transparent}.lotmini canvas.flag{border-color:var(--warn)}
+.lots4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.lotc{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface2);display:grid;gap:4px}.lotc .lotmini{grid-template-columns:repeat(9,minmax(0,1fr))}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.seg3 .btn{min-height:40px;padding:6px}.seg3 .btn[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+@media(max-width:820px){.lots4{grid-template-columns:1fr}}
+.roles{display:grid;gap:10px}.rolec{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #2c414b;background:#13222a;color:#e6eff2}.rolec:hover,.rolec:focus-visible{border-color:#3fd0a8}.rolec i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff}.rolec b{display:block;font-size:16px}.rolec span{font-size:13px;color:#93a9b2}
 .lotg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .lotg canvas{width:100%;aspect-ratio:1;background:#0f1d26;border-radius:10px}
 @media(max-width:820px){.rv{grid-template-columns:1fr}.opts3{grid-template-columns:1fr}.stage{max-height:none;width:100%}}
@@ -246,7 +257,12 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
     <label for="pname" class="fine" style="color:#93a9b2">你的名字</label>
     <input id="pname" maxlength="12" autocomplete="off" placeholder="可以不填">
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-p" id="goBtn" type="button">開始值班</button><button class="btn" id="newBtn" type="button" hidden>從頭開始</button><button class="btn" id="codexHome" type="button">圖鑑</button></div>
-    <p class="keys">畫面上方會告訴你「下一步」。點頭上有「！」的人或機台，或按「帶我去」。對話：按「繼續」或空白鍵；複判：數字鍵 1～9，Enter 同意 AI。大約 8 分鐘。</p>
+    <div class="roles" id="roles" hidden><p class="fine" style="color:#93a9b2">選一個今晚的位子。三個角色都會用到同一套晶圓圖 AI 分類系統。</p>
+      <button class="rolec" type="button" data-role="review"><i style="background:#0f7a63">判</i><div><b>複判工程師・整個夜班</b><span>22:00–06:00。設門檻、逐片複判 AI 沒把握的晶圓、處理機台警示。約 8 分鐘。</span></div></button>
+      <button class="rolec" type="button" data-role="qa"><i style="background:#c75a1a">品</i><div><b>品保工程師・放還是擋</b><span>01:40 on-call。出貨前抽到刮痕，用系統掃整批，決定放行、擋下或挑片。約 4 分鐘。</span></div></button>
+      <button class="rolec" type="button" data-role="pie"><i style="background:#5a7d2f">整</i><div><b>製程整合工程師・四批貨的判決</b><span>01:10。四批晶圓針測結果出爐，八點出貨前逐批判決、找原因、跟客戶交代。約 5 分鐘。</span></div></button>
+    </div>
+    <p class="keys">按「開始值班」選一個角色。畫面上方會告訴你「下一步」。點頭上有「！」的人或機台，或按「帶我去」。對話：按「繼續」或空白鍵；複判：數字鍵 1～9，Enter 同意 AI。大約 8 分鐘。</p>
     <p class="links"><button class="btn btn-g snd" type="button" aria-pressed="true" style="min-height:36px">聲音：開</button><span id="homeRec"></span></p>
     <p class="fine" style="color:#7d939c">晶圓圖為公開資料集 WM-811K 的測試集，AI 判斷為本專題 CNN 的實際輸出；人物、機台與情節為虛構。「某職業的一天」的玩法形式參考 <a href="https://fab24hr.com/" target="_blank" rel="noopener" style="color:#93a9b2">fab24hr</a> 與其開源框架的設計，程式與內容為本專題自行撰寫。</p>
   </div>
@@ -358,12 +374,12 @@ function sysBox(t,p,acts){$("#sysT").textContent=t;$("#sysP").textContent=p;$("#
   $("#sysA").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#sys").hidden=true;acts[+b.dataset.k][1]()});$("#sysA button").focus()}
 
 /* ---------- 控制室 ---------- */
-function setTarget(id){document.querySelectorAll(".hot").forEach(h=>h.classList.remove("on"));const bang=$("#bang");if(!id){bang.setAttribute("opacity",0);return}
+function setTarget(id){G3&&G3.mark(id);document.querySelectorAll(".hot").forEach(h=>h.classList.remove("on"));const bang=$("#bang");if(!id){bang.setAttribute("opacity",0);return}
   const P=PLACES[id];bang.setAttribute("x",P.xy[0]-9);bang.setAttribute("y",P.xy[1]);bang.setAttribute("opacity",1);const el=document.getElementById("h-"+(id==="early"?"senior":id));el&&el.classList.add("on");panTo(P.xy[0])}
 function panTo(x){const r=$("#room"),sv=r.querySelector("svg");if(r.scrollWidth<=r.clientWidth+2)return;r.scrollLeft=x/1200*sv.getBoundingClientRect().width-r.clientWidth/2}
 function hideGuide(){$("#guide").hidden=true}
 function showGuide(){const B=curBeat();if(!B||busy||!B.to){hideGuide();return}$("#gT").textContent=B.guide;$("#gGo").textContent=PLACES[B.to].go;$("#guide").hidden=false;setTarget(B.to)}
-$("#gGo").onclick=()=>{const B=curBeat();if(B&&B.to&&!busy)reach(B.to)};
+$("#gGo").onclick=()=>{const B=curBeat();if(!B||!B.to||busy)return;if(G3){hideGuide();G3.walkTo(B.to,()=>{if(!busy)reach(B.to)})}else reach(B.to)};
 ["senior","lead","station","board","etch","fse","coffee"].forEach(id=>{
   const g=document.getElementById("h-"+id);const act=()=>{if(busy||!ST)return;reach(id==="senior"&&ST.seg==="dawn"?"early":id)};g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
 function reach(id){
@@ -372,17 +388,176 @@ function reach(id){
   const talk=TALK[id];const l=talk&&talk();if(l){say(l,()=>showGuide());return}
   toast("現在先："+B.guide);
 }
-function boardShow(alert,lot){const hs=[30,40,36,34,44,38,33,41];if(alert)hs[3]=96;
+function boardShow(alert,lot){G3&&G3.board(alert,lot);const hs=[30,40,36,34,44,38,33,41];if(alert)hs[3]=96;
   $("#boardBars").innerHTML=hs.map((h,i)=>`<rect x="${445+i*40}" y="${182-h}" width="26" height="${h}" rx="3" fill="${alert&&i===3?"#f0796d":"#3fd0a8"}" ${alert&&i===3?'class="pulse"':""}/>`).join("");
   $("#boardMsg").textContent=alert?`⚠ ${lot} 缺陷比例異常`:"所有 lot 正常";$("#boardMsg").style.fill=alert?"#f0796d":"#93a9b2"}
-function etchState(down){$("#chip").hidden=!down;$("#towR").setAttribute("fill",down?"#ff4a3a":"#5a1a14");$("#towG").setAttribute("fill",down?"#1a3a24":"#58c483");$("#towR").classList.toggle("pulse",!!down);
+function etchState(down){G3&&G3.etch(down);$("#chip").hidden=!down;$("#towR").setAttribute("fill",down?"#ff4a3a":"#5a1a14");$("#towG").setAttribute("fill",down?"#1a3a24":"#58c483");$("#towR").classList.toggle("pulse",!!down);
   $("#etchScr").textContent=down?"CH-2 FAULT":"RUN";$("#etchScr").style.fill=down?"#ff4a3a":"#58c483"}
-function stationShow(w,q){$("#stQ").textContent=q==null?"0":q;const g=$("#stWafer");g.innerHTML="";if(!w)return;
+function stationShow(w,q){G3&&G3.station(w,q);$("#stQ").textContent=q==null?"0":q;const g=$("#stWafer");g.innerHTML="";if(!w)return;
   const cv=document.createElement("canvas");cv.width=64;cv.height=64;draw(cv,w);g.innerHTML=`<image href="${cv.toDataURL()}" x="496" y="304" width="88" height="88"/>`}
-function personAs(early){$("#seniorLbl").textContent=early?"早班・小林":"交班學姊・佩珊";$("#seniorCloth").setAttribute("fill",early?"#7a5cc7":"#a8327a");$("#seniorHair").setAttribute("fill",early?"#1d1d1d":"#4a2c1d");$("#h-senior").setAttribute("aria-label",early?"早班小林":"交班學姊佩珊")}
+function seniorGone(a){$("#h-senior").style.opacity=a?.25:1;G3&&G3.away(a)}
+function setNpc(name,cloth,hair,long){G3&&G3.npc(name,cloth,hair,long);$("#seniorLbl").textContent=name;$("#seniorCloth").setAttribute("fill","#"+cloth.toString(16).padStart(6,"0"));$("#seniorHair").setAttribute("fill","#"+hair.toString(16).padStart(6,"0"));$("#h-senior").setAttribute("aria-label",name)}
+function personAs(early){G3&&G3.early(early);$("#seniorLbl").textContent=early?"早班・小林":"交班學姊・佩珊";$("#seniorCloth").setAttribute("fill",early?"#7a5cc7":"#a8327a");$("#seniorHair").setAttribute("fill",early?"#1d1d1d":"#4a2c1d");$("#h-senior").setAttribute("aria-label",early?"早班小林":"交班學姊佩珊")}
+
+/* ---------- 3D 控制室（three.js r128）：方塊風場景、點地板走路、走近互動 ---------- */
+let G3=null;
+function init3D(){
+  if(!window.THREE)return null;
+  const cv=document.createElement("canvas");cv.id="c3d";
+  let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});if(!R.getContext())return null}catch(e){return null}
+  const room=$("#room");room.classList.add("is3d");room.appendChild(cv);
+  const tags=document.createElement("div");tags.id="tags3";room.appendChild(tags);
+  const near=document.createElement("button");near.className="btn btn-p near3";near.type="button";near.hidden=true;room.appendChild(near);
+  R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  const S=new THREE.Scene();S.background=new THREE.Color(0x0e1a21);S.fog=new THREE.Fog(0x0e1a21,22,40);
+  const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+  S.add(new THREE.HemisphereLight(0xbfd8e6,0x1a2a32,.75));
+  const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-4,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:1,far:30});S.add(sun);
+  const lamp=new THREE.PointLight(0x7fe3c8,.5,9);lamp.position.set(.5,2.6,1.2);S.add(lamp);
+  const alarmL=new THREE.PointLight(0xff4a3a,0,7);alarmL.position.set(4.5,3,-2.5);S.add(alarmL);
+  const M=c=>new THREE.MeshLambertMaterial({color:c});
+  const box=(w,h,d,mat,x,y,z,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof mat==="number"?M(mat):mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||S).add(m);return m};
+  const ctex=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.anisotropy=4;const api={c,x:c.getContext("2d"),t,draw(f){f(api.x,w,h);t.needsUpdate=true}};if(fn)api.draw(fn);return api};
+  /* 地板、牆 */
+  const fl=ctex(512,320,(x,w,h)=>{x.fillStyle="#1d323d";x.fillRect(0,0,w,h);x.strokeStyle="#2a4553";x.lineWidth=2;for(let i=0;i<=16;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,h);x.stroke()}for(let j=0;j<=10;j++){x.beginPath();x.moveTo(0,j*32);x.lineTo(w,j*32);x.stroke()}
+    x.fillStyle="#e3b341";x.fillRect(0,250,w,6);x.font="600 15px sans-serif";x.fillStyle="rgba(200,220,228,.35)";x.fillText("REVIEW AREA 複判區",210,240);x.fillText("ETCH 蝕刻區",380,120)});
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,10),new THREE.MeshLambertMaterial({map:fl.t}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;floor.userData.floor=1;S.add(floor);
+  box(16,3.4,.3,0x22394a,0,1.7,-5.15);box(.3,3.4,10,0x1d3242,-8.15,1.7,0);box(.3,3.4,10,0x1d3242,8.15,1.7,0);
+  /* 潔淨室視窗 */
+  const win=ctex(256,140,(x,w,h)=>{x.fillStyle="#0d1b22";x.fillRect(0,0,w,h);x.fillStyle="#9fd8c8";x.font="600 13px sans-serif";x.fillText("CLEANROOM 潔淨室",12,20);x.fillStyle="#20414d";[[20,40,40,80],[80,50,40,70],[140,36,60,84],[210,48,34,72]].forEach(r=>x.fillRect(...r));x.fillStyle="#58c483";x.beginPath();x.arc(40,56,4,0,7);x.arc(160,52,4,0,7);x.fill()});
+  const wm=new THREE.Mesh(new THREE.PlaneGeometry(4,2.2),new THREE.MeshBasicMaterial({map:win.t}));wm.position.set(-5,1.9,-4.99);S.add(wm);box(4.2,.12,.2,0x33515f,-5,.75,-4.95);
+  /* 良率看板 */
+  const bd=ctex(512,240);const bdM=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.06),new THREE.MeshBasicMaterial({map:bd.t}));bdM.position.set(0,2,-4.98);S.add(bdM);box(4.6,2.26,.08,0x3b5866,0,2,-5.03);
+  function boardDraw(alert,lot){bd.draw((x,w,h)=>{x.fillStyle="#08131a";x.fillRect(0,0,w,h);x.fillStyle="#ffc94a";x.font="700 22px sans-serif";x.fillText("YIELD BOARD · 良率看板",20,34);
+    const hs=[60,80,72,68,88,76,66,82];if(alert)hs[3]=170;hs.forEach((v,i)=>{x.fillStyle=alert&&i===3?"#f0796d":"#3fd0a8";x.fillRect(30+i*58,205-v,38,v)});
+    x.font="600 17px sans-serif";x.fillStyle=alert?"#f0796d":"#93a9b2";x.fillText(alert?`⚠ ${lot} 缺陷比例異常`:"所有 lot 正常",20,230)})}
+  boardDraw(false);
+  const pick=[];const reg=(m,id)=>{m.userData.id=id;pick.push(m);return m};
+  reg(bdM,"board");
+  /* 蝕刻機台 */
+  const etch=new THREE.Group();etch.position.set(4.5,0,-3.5);S.add(etch);
+  reg(box(2.2,2.4,1.8,0xc9d4d9,0,1.2,0,etch),"etch");box(2.4,.3,2,0x8aa0aa,0,2.55,0,etch);box(1,.8,.9,0x6e5a8c,-.5,2.9,0,etch);box(.8,.6,.9,0x5a6670,.5,2.85,0,etch);
+  const es=ctex(256,128);const esM=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.6),new THREE.MeshBasicMaterial({map:es.t}));esM.position.set(-.3,1.7,.91);etch.add(esM);
+  box(.12,1.1,.12,0x333333,1.25,2.9,.6,etch);
+  const lightR=box(.2,.2,.2,new THREE.MeshBasicMaterial({color:0x5a1a14}),1.25,3.5,.6,etch),lightY=box(.2,.2,.2,new THREE.MeshBasicMaterial({color:0x5a4a14}),1.25,3.28,.6,etch),lightG=box(.2,.2,.2,new THREE.MeshBasicMaterial({color:0x58c483}),1.25,3.06,.6,etch);
+  let etchDown=false;function etchDraw(){es.draw((x,w,h)=>{x.fillStyle="#0d1b22";x.fillRect(0,0,w,h);x.font="700 30px monospace";x.fillStyle=etchDown?"#ff4a3a":"#58c483";x.fillText("DRY-07",16,48);x.font="600 24px monospace";x.fillText(etchDown?"CH-2 FAULT":"RUN",16,96)});
+    lightR.material.color.set(etchDown?0xff4a3a:0x5a1a14);lightG.material.color.set(etchDown?0x1a3a24:0x58c483);alarmL.intensity=etchDown?1.2:0}
+  etchDraw();
+  /* 晶圓傳送盒 */
+  box(.5,.4,.5,0xd9a441,3.1,.2,-2.6);box(.5,.4,.5,0xd9a441,3.1,.6,-2.6);
+  /* 主管桌 */
+  box(2.6,.08,1.1,0x6b5240,-5,.78,0);[-6.1,-3.9].forEach(x=>[-.4,.4].forEach(z=>box(.08,.78,.08,0x3a2c22,x,.39,z)));
+  const lm=ctex(128,80,(x,w,h)=>{x.fillStyle="#0d1b22";x.fillRect(0,0,w,h);x.fillStyle="#3fd0a8";for(let i=0;i<6;i++)x.fillRect(10,10+i*11,30+Math.random()*70,5)});
+  box(1,.62,.06,0x0d1b22,-5.6,1.15,-.3);const lmm=new THREE.Mesh(new THREE.PlaneGeometry(.9,.52),new THREE.MeshBasicMaterial({map:lm.t}));lmm.position.set(-5.6,1.15,-.26);S.add(lmm);
+  /* 複判工作站 */
+  box(3,.08,1.1,0x5a4535,.5,.78,1.2);[-.9,1.9].forEach(x=>[.75,1.65].forEach(z=>box(.08,.78,.08,0x3a2c22,x,.39,z)));
+  const st1=ctex(256,256),st2=ctex(256,256);
+  const mon=(tex,x)=>{box(1.15,.95,.06,0x0d1b22,x,1.42,.78);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.85),new THREE.MeshBasicMaterial({map:tex.t}));m.position.set(x,1.42,.815);S.add(m);box(.1,.4,.1,0x222,x,.98,.78);return m};
+  reg(mon(st1,-.15),"station");reg(mon(st2,1.15),"station");
+  function stationDraw(w,q){st1.draw((x,W,H)=>{x.fillStyle="#0d1b22";x.fillRect(0,0,W,H);if(w){const c=document.createElement("canvas");c.width=c.height=192;draw(c,w);x.drawImage(c,32,32)}else{x.fillStyle="#3fd0a8";x.font="600 22px monospace";x.fillText("WAITING…",60,135)}});
+    st2.draw((x,W,H)=>{x.fillStyle="#0d1b22";x.fillRect(0,0,W,H);x.fillStyle="#3fd0a8";x.font="600 26px monospace";x.fillText("QUEUE",24,50);x.fillStyle="#e6eff2";x.font="700 90px monospace";x.fillText(String(q==null?0:q),24,160)})}
+  stationDraw(null,0);reg(box(3,.08,1.1,0x5a4535,.5,.78,1.2),"station");
+  /* 咖啡機 */
+  const cof=reg(box(.8,1.1,.7,0x2b2b2b,7.1,.55+.3,.3),"coffee");box(.9,.6,.8,0x4a3a2e,7.1,.3,.3);box(.3,.25,.1,0xe6eff2,7.1,.75,.68);
+  /* 人物（方塊人） */
+  const people={};
+  function person(id,o){const g=new THREE.Group();g.position.set(o.x,0,o.z);S.add(g);
+    const legs=[-.12,.12].map(dx=>box(.18,.6,.2,0x2b3440,dx,.3,0,g));const body=box(.55,.65,.32,o.cloth,0,.93,0,g);
+    const arms=[-.36,.36].map(dx=>box(.15,.6,.2,o.cloth,dx,.95,0,g));box(.42,.42,.4,o.skin||0xf1c9a5,0,1.48,0,g);
+    const hair=box(.46,o.long?.4:.16,.44,o.hair,0,o.long?1.55:1.7,o.long?-.04:0,g);if(o.cap){hair.material.color.set(0xffd34d);hair.scale.set(1.05,1,1.05)}
+    box(.06,.06,.02,0x222222,-.09,1.5,.205,g);box(.06,.06,.02,0x222222,.09,1.5,.205,g);
+    g.children.forEach(m=>reg(m,id));g.userData={legs,arms,body,hair,base:o,phase:Math.random()*6};g.rotation.y=o.ry||0;people[id]=g;return g}
+  person("lead",{x:-4.3,z:.75,cloth:0x3a6ea5,hair:0x2b2b2b,ry:0});
+  person("senior",{x:-2.3,z:.5,cloth:0xa8327a,hair:0x4a2c1d,long:1,skin:0xf3d2b5,ry:.3});
+  person("fse",{x:4.6,z:.9,cloth:0x2f7d6d,hair:0x6b4a2a,cap:1,skin:0xe9c19d,ry:-.4});
+  const me=person("me",{x:.5,z:3.4,cloth:0x0f7a63,hair:0x1b1b1b,ry:Math.PI});pick.splice(0,pick.length,...pick.filter(m=>m.userData.id!=="me"));
+  /* 互動點：站的位置、名牌 */
+  const SPOT={senior:[-2.3,1.55],early:[-2.3,1.55],lead:[-4.3,1.85],station:[.5,2.35],board:[0,-3.6],etch:[3.1,-1.9],fse:[4.6,2.0],coffee:[6.3,1.4]};
+  const TAG={lead:[()=> "值班主管・王組長",-4.3,2.1,.75],senior:[()=>seniorName,-2.3,2.1,.5],fse:[()=>"設備工程師・阿哲",4.6,2.1,.9],me:[()=>ST&&ST.name?ST.name:"你",0,2.05,0],
+    station:[()=>"複判工作站",.5,2.1,.9],board:[()=>"良率看板",0,3.2,-4.9],etch:[()=>"DRY-07 蝕刻機台",4.5,3.5,-3.5],coffee:[()=>"咖啡機",7.1,1.75,.3]};
+  let seniorName="交班學姊・佩珊",seniorAway=false,markId=null;
+  const tagEl={};for(const k in TAG){const d=document.createElement("div");d.className="tag3"+(k==="me"?" me":"");tags.appendChild(d);tagEl[k]=d}
+  const bang=document.createElement("div");bang.className="bang3";bang.textContent="!";tags.appendChild(bang);
+  /* 走路：0.25 m 格子上的 A* */
+  const GX=64,GZ=40,cell=.25,blk=new Uint8Array(GX*GZ);
+  const block=(x0,x1,z0,z1)=>{for(let i=0;i<GX;i++)for(let j=0;j<GZ;j++){const x=-8+(i+.5)*cell,z=-5+(j+.5)*cell;if(x>x0-.3&&x<x1+.3&&z>z0-.3&&z<z1+.3)blk[j*GX+i]=1}};
+  [[-8,8,-5,-4.6],[-8,-7.6,-5,5],[7.6,8,-5,5],[-6.3,-3.7,-.55,.55],[-1,2,.65,1.75],[3.4,5.6,-4.6,-2.6],[2.85,3.35,-2.85,-2.35],[6.65,7.55,-.05,.65]].forEach(r=>block(...r));
+  const ppl=()=>["lead","fse"].concat(seniorAway?[]:["senior"]);
+  const toC=(x,z)=>[Math.max(0,Math.min(GX-1,Math.floor((x+8)/cell))),Math.max(0,Math.min(GZ-1,Math.floor((z+5)/cell)))];
+  function freeAt(i,j,pb){if(i<0||j<0||i>=GX||j>=GZ||blk[j*GX+i])return false;const x=-8+(i+.5)*cell,z=-5+(j+.5)*cell;return !pb.some(p=>Math.hypot(x-p[0],z-p[1])<.45)}
+  function path(fx,fz,tx,tz){const pb=ppl().map(k=>[people[k].position.x,people[k].position.z]);const [si,sj]=toC(fx,fz);let [ti,tj]=toC(tx,tz);
+    if(!freeAt(ti,tj,pb)){let best=null,bd=1e9;for(let i=0;i<GX;i++)for(let j=0;j<GZ;j++)if(freeAt(i,j,pb)){const d=Math.hypot(i-ti,j-tj);if(d<bd){bd=d;best=[i,j]}}if(!best)return[];[ti,tj]=best}
+    const N=GX*GZ,g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),open=[si+sj*GX],closed=new Uint8Array(N);g[open[0]]=0;
+    const h=n=>Math.hypot(n%GX-ti,Math.floor(n/GX)-tj);
+    while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(g[open[k]]+h(open[k])<g[open[bi]]+h(open[bi]))bi=k;const n=open.splice(bi,1)[0];if(n===ti+tj*GX)break;if(closed[n])continue;closed[n]=1;
+      const ci=n%GX,cj=Math.floor(n/GX);for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=ci+di,nj=cj+dj;if(!freeAt(ni,nj,pb)&&!(ni===si&&nj===sj))continue;if(di&&dj&&(!freeAt(ci+di,cj,pb)||!freeAt(ci,cj+dj,pb)))continue;
+        const m=ni+nj*GX,ng=g[n]+Math.hypot(di,dj);if(ng<g[m]){g[m]=ng;from[m]=n;open.push(m)}}}
+    const out=[];let n=ti+tj*GX;if(from[n]<0&&n!==si+sj*GX)return[[tx,tz]];while(n>=0&&n!==si+sj*GX){out.unshift([-8+(n%GX+.5)*cell,-5+(Math.floor(n/GX)+.5)*cell]);n=from[n]}
+    /* 拉直：能直走就跳過中間點 */
+    const clear=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.ceil(L/.1);for(let s=0;s<=k;s++){const x=a[0]+(b[0]-a[0])*s/k,z=a[1]+(b[1]-a[1])*s/k;const [i,j]=toC(x,z);if(!freeAt(i,j,pb))return false}return true};
+    const sm=[];let cur=[fx,fz];let idx=0;while(idx<out.length){let far=idx;for(let k=out.length-1;k>idx;k--)if(clear(cur,out[k])){far=k;break}cur=out[far];sm.push(cur);idx=far+1}return sm}
+  let route=[],onArrive=null;const keys={};
+  function walkTo(id,cb){const s=SPOT[id];if(!s){cb&&cb();return}route=path(me.position.x,me.position.z,s[0],s[1]);onArrive=()=>{faceTo(id);cb&&cb()};if(!route.length){onArrive();onArrive=null}}
+  function faceTo(id){const t=id==="station"?[.5,1]:id==="board"?[0,-5]:id==="etch"?[4.5,-3.5]:id==="coffee"?[7.1,.3]:people[id==="early"?"senior":id]?[people[id==="early"?"senior":id].position.x,people[id==="early"?"senior":id].position.z]:null;
+    if(t)me.rotation.y=Math.atan2(t[0]-me.position.x,t[1]-me.position.z);const p=people[id==="early"?"senior":id];if(p&&id!=="me")p.rotation.y=Math.atan2(me.position.x-p.position.x,me.position.z-p.position.z)}
+  /* 點擊：物件→走過去互動；地板→走過去 */
+  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  cv.addEventListener("pointerup",e=>{if(busy||!ST)return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+    const hit=ray.intersectObjects(pick.filter(m=>!(seniorAway&&m.userData.id==="senior")),false)[0];
+    if(hit){let id=hit.object.userData.id;if(id==="senior"&&ST.seg==="dawn")id="early";walkTo(id,()=>{if(!busy)reach(id)});return}
+    const f=ray.intersectObject(floor)[0];if(f){route=path(me.position.x,me.position.z,f.point.x,f.point.z);onArrive=null;ping(f.point);showGuide()}});
+  const ringM=new THREE.Mesh(new THREE.RingGeometry(.18,.26,24),new THREE.MeshBasicMaterial({color:0xffc94a,transparent:true}));ringM.rotation.x=-Math.PI/2;ringM.position.y=.02;ringM.visible=false;S.add(ringM);
+  let pingT=0;function ping(p){ringM.position.set(p.x,.02,p.z);ringM.visible=true;pingT=1}
+  addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)&&!busy&&!$("#room").hidden&&$("#codex").hidden&&$("#sys").hidden){keys[k]=1;route=[];onArrive=null;e.preventDefault()}
+    if(k==="e"&&!busy&&!near.hidden)near.click()});
+  addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+  addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
+  let nearId=null;near.onclick=()=>{if(nearId&&!busy){const id=nearId;faceTo(id);reach(id)}};
+  /* 畫面大小、鏡頭 */
+  const camPos=new THREE.Vector3(.5,10,13),camLook=new THREE.Vector3(0,0,-.5);
+  function size(){const w=room.clientWidth,h=room.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener("resize",size);
+  const v=new THREE.Vector3();let last=performance.now(),running=false;
+  function frame(t){if($("#room").hidden){running=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(room.clientWidth&&(cv.width!==Math.round(room.clientWidth*R.getPixelRatio())||cv.height!==Math.round(room.clientHeight*R.getPixelRatio())))size();
+    /* 移動 */
+    let mx=0,mz=0;if(!busy){if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++}
+    let moving=false;const sp=3.6*dt;
+    if(mx||mz){const L=Math.hypot(mx,mz);const nx=me.position.x+mx/L*sp,nz=me.position.z+mz/L*sp,pb=ppl().map(k=>[people[k].position.x,people[k].position.z]);
+      const [i,j]=toC(nx,me.position.z);if(freeAt(i,j,pb))me.position.x=nx;const [i2,j2]=toC(me.position.x,nz);if(freeAt(i2,j2,pb))me.position.z=nz;me.rotation.y=Math.atan2(mx,mz);moving=true}
+    else if(route.length&&!busy){const [tx,tz]=route[0],dx=tx-me.position.x,dz=tz-me.position.z,L=Math.hypot(dx,dz);
+      if(L<=sp){me.position.x=tx;me.position.z=tz;route.shift();if(!route.length&&onArrive){const f=onArrive;onArrive=null;f()}}else{me.position.x+=dx/L*sp;me.position.z+=dz/L*sp;me.rotation.y=Math.atan2(dx,dz)}moving=true}
+    /* 動作 */
+    for(const k in people){const p=people[k],u=p.userData,mov=k==="me"&&moving;u.phase+=dt*(mov?10:2);const sw=mov?Math.sin(u.phase)*.5:0;
+      u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=sw;u.body.position.y=.93+(mov?Math.abs(Math.sin(u.phase))*.04:Math.sin(u.phase)*.012)}
+    if(pingT>0){pingT-=dt*1.5;ringM.material.opacity=Math.max(0,pingT);ringM.scale.setScalar(1+(1-pingT));if(pingT<=0)ringM.visible=false}
+    /* 鏡頭：寬螢幕看全場，窄螢幕跟著玩家 */
+    const aspect=cam.aspect,wide=aspect>1.25;
+    const tx=wide?0:Math.max(-4.5,Math.min(4.5,me.position.x)),tz=wide?-1.1:Math.max(-3,Math.min(-.6,me.position.z-2.2)),dist=wide?Math.max(14,18/aspect+6.5):17;const fov=wide?40:58;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+    camLook.lerp(v.set(tx,0,tz),.08);camPos.lerp(wide?v.set(tx*.9,dist*.78,tz+dist*.72):v.set(tx,dist*.92,tz+dist*.5),.08);cam.position.copy(camPos);cam.lookAt(camLook);
+    R.render(S,cam);
+    /* 名牌與「!」 */
+    const W=room.clientWidth,H=room.clientHeight,proj=(x,y,z)=>{v.set(x,y,z).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]};
+    for(const k in TAG){const [fn,x,y,z]=TAG[k],el=tagEl[k];let px=x,pz=z;if(people[k]){px=people[k].position.x;pz=people[k].position.z}
+      const hide=k==="senior"&&seniorAway;const [sx,sy,ok]=proj(px,y,pz);el.hidden=hide||!ok;if(!el.hidden){el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`;const t=fn();if(el.textContent!==t)el.textContent=t}}
+    if(markId&&!busy){const sp2=SPOT[markId],k=markId==="early"?"senior":markId;let x,y,z;if(people[k]){x=people[k].position.x;y=2.75;z=people[k].position.z}else{const T=TAG[k];x=T[1];y=T[2]+.7;z=T[3]}
+      const [sx,sy]=proj(x,y+Math.sin(t/250)*.08,z);bang.hidden=false;bang.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`}else bang.hidden=true;
+    /* 走近可以互動 */
+    let nid=null,nd=1.5;if(!busy&&ST){for(const k in SPOT){if(k==="early"&&ST.seg!=="dawn")continue;if(k==="senior"&&(seniorAway||ST.seg==="dawn"))continue;const s=SPOT[k],d=Math.hypot(s[0]-me.position.x,s[1]-me.position.z);if(d<nd){nd=d;nid=k}}}
+    if(nid!==nearId){nearId=nid;near.hidden=!nid||busy;if(nid)near.innerHTML=`${({senior:"跟"+seniorName.split("・").pop()+"說話",early:"跟小林說話",lead:"跟王組長說話",fse:"跟阿哲說話",station:"使用工作站",board:"看良率看板",etch:"看機台",coffee:"用咖啡機"})[nid]} <kbd>E</kbd>`}
+    near.hidden=!nid||busy||!!route.length;
+  }
+  function start(){if(running)return;running=true;size();last=performance.now();requestAnimationFrame(frame)}
+  return {start,walkTo,mark(id){markId=id},board:boardDraw,etch(d){etchDown=!!d;etchDraw()},station:stationDraw,
+    npc(name,cloth,hair,long){seniorName=name;const p=people.senior,u=p.userData;u.body.material.color.set(cloth);u.arms.forEach(a=>a.material.color.set(cloth));u.hair.material.color.set(hair);u.hair.scale.y=long?1:.4;u.hair.position.y=long?1.55:1.7},
+    early(e){this.npc(e?"早班・小林":"交班學姊・佩珊",e?0x7a5cc7:0xa8327a,e?0x1d1d1d:0x4a2c1d,!e)},
+    away(a){seniorAway=a;people.senior.visible=!a},
+    reset(){route=[];onArrive=null;me.position.set(.5,0,3.4);me.rotation.y=Math.PI;camPos.set(.5,10,13)}};
+}
 
 /* ---------- 故事：一天的幾個時刻（seg）與一件一件的事（beat） ---------- */
-const SEGS={
+const SEGS_REVIEW={
   hand:{name:"交班",sub:"小夜班的佩珊還在等你。",t:22*60,scene(){stationShow(null,0)}},
   lot1:{name:"第一批晶圓",sub:"十一點過後，晶圓開始一批一批過站。",t:23*60+10,scene(){stationShow(null,ST.d.q1)}},
   call:{name:"製造部來電",sub:"出貨的人總是比晶圓更急。",t:(24+1)*60+20,scene(){}},
@@ -390,7 +565,7 @@ const SEGS={
   lot2:{name:"天亮前的最後一批",sub:"機台修好了，晶圓又開始流動。",t:(24+4)*60+30,scene(){stationShow(null,ST.d.q2)}},
   dawn:{name:"交班",sub:"六點，早班的小林來了。",t:(24+6)*60,scene(){personAs(true);stationShow(null,0)}}
 };
-const TALK={
+const TALK_REVIEW={
   coffee:()=>{if(ST.d.coffee)return [["sys","你已經喝過一杯了。再喝下去，天亮時手會抖。"]];ST.d.coffee=1;charge(-35,"一杯美式（自己付）");return [["sys","你投了 35 元，按下咖啡機。機器嗡嗡響了二十秒，給你一杯不太燙的美式。"],["me","好，可以撐到天亮。"]]},
   senior:()=>ST.seg==="hand"?null:[["sys","佩珊已經下班了，桌上留了一張便利貼：「漏判最貴」。"]],
   early:()=>[["early","我先放一下東西，你準備好就跟我交班。"]],
@@ -400,10 +575,10 @@ const TALK={
   board:()=>[["sys","良率看板上，每一根柱子是一個 lot 的缺陷比例。"+(ST.seg==="alarm"?"":"現在都在範圍內。")]],
   station:()=>[["sys","複判工作站。佇列是空的，等下一批晶圓過站。"]]
 };
-const BEATS=[
+const BEATS_REVIEW=[
   {seg:"hand",to:"senior",real:"晶圓廠全年 24 小時運轉，工程師多半輪班。交班時會用交接紀錄把還沒結案的事交給下一班，口頭講完也要寫下來。",guide:"跟交班學姊佩珊打招呼",lines:()=>[["senior","你來了！我交班完就要走，先講重點。"],["senior","晶圓測完之後，AI 會先看每一張晶圓圖。它很有把握的，就直接放行。"],["senior","沒把握的，或是它覺得像 Near-full 的，會送到你的複判工作站。那就是你今晚的工作。"],["me","所以 AI 放行的我都不用管？"],["senior","理論上。但放行的標準，也就是門檻，是值班的人自己設的。設太低，AI 會把不該放的放掉；設太高，你會被晶圓淹沒。"],["senior","記住一件事：漏判最貴。有缺陷的晶圓被當成好的放走，問題會流到下一站。"],["senior","對了，這一班有 NT$200,000 的良率獎金。漏判一片扣 30,000、類別判錯扣 8,000、沒問題卻判成有缺陷扣 2,000。AI 自己放行的出錯，也算在這一班頭上。"],["me","……我會小心。"]]},
   {seg:"hand",to:"station",real:"自動缺陷分類系統常會設一個信心門檻：有把握的直接過，沒把握的交給人看。門檻要在「漏掉問題的風險」和「人力」之間取捨，資料變了也要重新校正。",guide:"到複判工作站設定今晚的門檻",lines:()=>[["sys","你坐下，打開複判系統。第一個畫面就是門檻設定。"]],mini:miniTau,
-   post:()=>[["senior",ST.d.tau>=.95?"保守派，很好。今晚會比較忙，但睡得比較安心。我先走了。":ST.d.tau<=.85?"這麼放手？那就要相信 AI 囉。我先走了，祝你平安。":"中間值，很穩。我先走了，有事打給王組長。"]],after(){if(W())$("#h-senior").style.opacity=.25}},
+   post:()=>[["senior",ST.d.tau>=.95?"保守派，很好。今晚會比較忙，但睡得比較安心。我先走了。":ST.d.tau<=.85?"這麼放手？那就要相信 AI 囉。我先走了，祝你平安。":"中間值，很穩。我先走了，有事打給王組長。"]],after(){seniorGone(true)}},
   {seg:"lot1",to:"station",real:"晶圓圖來自晶圓針測：每顆 die 通電測一次，好壞畫成一張圖。不良 die 排成的形狀，常常能指出是哪一段製程或哪台機台出了問題。",guide:"複判第一批晶圓",lines:()=>[["sys",`第一批晶圓過站。AI 放行了大部分，把 ${ST.d.q1} 片沒把握的送到你面前。`],["sys","看清楚不良 die 的分布，再決定它是哪一種圖樣。拿不定主意，就打開 AI 的熱力圖。"]],mini:d=>miniReview(d,"r1"),post:()=>reviewPost("r1")},
   {seg:"call",real:"急件會被優先安排，但品質關卡通常不能因為趕貨就跳過。真的要例外放行，一般要有權責主管簽核、留下紀錄，出事才查得到。",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg","你好，我製造部小美。有一批急件早上八點要出貨，複判可以快一點嗎？"],["mfg","我是想說……AI 判的不是都很準嗎？這批能不能先全部讓 AI 放行？"]],
    mini(done){say([["me","（全部讓 AI 放行，就等於把這批的門檻降到 0……）"]],null,{choice:[["照規則：AI 沒把握的還是要我看，我會加快",()=>{ST.d.rush="rule";done()}],["這批例外，全部讓 AI 放行",()=>{ST.d.rush="all";done()}]]})},
@@ -420,24 +595,169 @@ const BEATS=[
       ...(ST.d.rush==="all"?rushReveal():[["me","製造部的急件照常複判，八點應該趕得上。"]]),["early","收到。你快回去睡吧。"]]}},
   {seg:"dawn",end:true,lines:()=>[["sys","你走出廠房，天剛亮。晶圓還在一片一片過站，換別人看著。"]]}
 ];
+let SEGS=SEGS_REVIEW,TALK=TALK_REVIEW,BEATS=BEATS_REVIEW;
 const W=()=>!$("#room").hidden;
 function rushReveal(){const ws=(ST.d.rushIds||[]).map(id=>wById[id]),bad=ws.filter(w=>w.pred!==w.y),amt=bad.reduce((s,w)=>s+errCost(w,w.pred),0);
   if(!ST.d.chg.rush){ST.d.chg.rush=1;if(amt)charge(-amt,`急件被退回 ${bad.length} 片`,null,400)}
   return [["me","還有，製造部的急件我讓 AI 全部放行了。"],bad.length?["early",`啊，這個我剛看到：下游站說急件裡有 ${bad.length} 片有問題，被退回來了。這筆會算在夜班。`]:["early","急件我剛看過，下游沒有回報問題。這次運氣好。"]]}
+
+/* ================= 其他角色：會用到這套系統的工程師 ================= */
+const QA_LOT="lot44038",PIE_LOTS=["lot15519","lot46602","lot15355","lot42370"],PIE_SYS="lot46602";
+const lotById=id=>DATA.lots.find(l=>l.lot===id);
+Object.assign(CAST,{
+  kai:{name:"阿凱",role:"夜班組長",tag:"MFG",color:"#c75a1a",about:"夜班的製造組長。貨卡在哪裡、哪台車幾點走，他都知道。",ini:"凱"},
+  hong:{name:"俊宏",role:"測試課工程師",tag:"TEST",color:"#5a7d2f",about:"晶圓針測的工程師。每一片晶圓的晶圓圖，都是從他那邊的測試機吐出來的。",ini:"宏"},
+  yi:{name:"怡君",role:"客戶窗口（電話）",tag:"CS",color:"#b0477a",about:"負責跟客戶溝通的窗口。客戶問什麼，她都要答得出來。",ini:"君"}});
+GLOSS.push(["放行","讓貨繼續往下一站或出貨。"],["擋貨","先把貨停住，等查清楚再決定。"],["挑片","一批裡只拿掉有問題的幾片，其他照常出貨。"],["晶圓針測","用探針卡接觸每一顆 die 通電測試，測完就得到晶圓圖。"],["客退","客戶收到有問題的貨，整批退回來。"]);
+const DELAY_COST=40000,LOT_RETURN_CAP=150000;
+function lotThumbs(l,n){return `<div class="lotmini">${l.w.slice(0,n||25).map((w,k)=>`<canvas width="64" height="64" data-lw="${w.id}" title="${w.id}"></canvas>`).join("")}</div>`}
+function drawThumbs(root){root.querySelectorAll("[data-lw]").forEach(cv=>draw(cv,wById[cv.dataset.lw]))}
+function aiSummary(l){const c={};l.w.forEach(w=>c[w.pred]=(c[w.pred]||0)+1);const low=l.w.filter(w=>w.conf<.9||w.pred===6).length;
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${C[k]} ${v}`).join("・");return {top,low,def:l.w.filter(w=>w.pred!==0).length}}
+
+/* ---------- 品保工程師：放還是擋 ---------- */
+const SEGS_QA={
+  call:{name:"品保 on-call",sub:"凌晨一點四十分，手機在床頭震動。",t:(24+1)*60+40,scene(){}},
+  lab:{name:"回到廠裡",sub:"兩點十分，你換好無塵衣，走進控制室。",t:(24+2)*60+10,scene(){}},
+  decide:{name:"放，還是擋",sub:"四點。六點半的出貨車不會等人。",t:(24+4)*60,scene(){}},
+  ship:{name:"出貨時間",sub:"清晨六點半。",t:(24+6)*60+30,scene(){}}
+};
+function qaFlags(){const R=ST.d.rev.qa;if(!R)return new Set();const f=new Set();R.ids.forEach((id,k)=>{if(R.ans[k]&&R.ans[k].k!==0)f.add(id)});R.auto.forEach(id=>{if(wById[id].pred!==0)f.add(id)});return f}
+function qaOutcome(c){const ws=lotById(QA_LOT).w,f=qaFlags();
+  if(c==="all"){const bad=ws.filter(w=>w.y!==0);return {cost:Math.min(LOT_RETURN_CAP,bad.length*COST.miss),bad:bad.length,pulled:0,goodPulled:0,label:`放行的貨裡有 ${bad.length} 片有缺陷，被下游退回`}}
+  if(c==="hold")return {cost:DELAY_COST,bad:0,pulled:ws.length,goodPulled:ws.filter(w=>w.y===0).length,label:"整批擋下，出貨延誤一天"};
+  const shipped=ws.filter(w=>!f.has(w.id)),bad=shipped.filter(w=>w.y!==0),gp=ws.filter(w=>f.has(w.id)&&w.y===0);
+  return {cost:bad.length*COST.miss+gp.length*COST.false,bad:bad.length,pulled:f.size,goodPulled:gp.length,label:bad.length?`挑片後還有 ${bad.length} 片有缺陷跟著出貨`:gp.length?`挑掉的片裡有 ${gp.length} 片其實沒問題`:"挑片挑得剛剛好"}}
+const TALK_QA={
+  coffee:TALK_REVIEW.coffee,
+  senior:()=>[["kai","貨我先扣在儲位上了，你說放我才放。"]],
+  lead:()=>[["lead","品保說了算。我只想知道六點半那台車要不要等。"]],
+  fse:()=>[["fse","今晚機台都很乖。刮痕不太像蝕刻造成的，比較像搬運或研磨。"]],
+  etch:()=>[["sys","DRY-07 蝕刻機台。今晚一切正常。"]],
+  board:()=>[["sys","良率看板上，"+QA_LOT+" 被標成「品保扣留中」。"]],
+  station:()=>[["sys","複判工作站。系統隨時可以把一整批晶圓圖跑一次。"]]
+};
+const BEATS_QA=[
+  {seg:"call",real:"品保工程師常常要輪 on-call。出貨前的抽檢發現異常，夜班會打電話問：這批能不能放？",ring:["夜班組長・阿凱","來電","接聽"],lines:()=>[["kai",`品保嗎？我夜班阿凱。${QA_LOT} 早上六點半要出貨，表面檢查抽了 3 片，其中一片看到一條刮痕。`],["kai","製造部在問能不能先放。這週你 on-call，要你決定。"],["me","我進廠看。那批貨先不要動。"]]},
+  {seg:"lab",to:"senior",guide:"找夜班組長阿凱了解狀況",real:"抽檢只看幾片，看不到整批。晶圓針測的晶圓圖則是每一片都有，可以拿來補抽檢看不到的地方。",lines:()=>[["kai","就是這批，25 片。抽檢只抽了 3 片，其他 22 片還沒人看過。"],["me","那就讓系統把 25 片的晶圓圖都跑一次。AI 先分類，沒把握的我自己看。"],["kai","你們那套 AI？好，資料我丟過去了。"]]},
+  {seg:"lab",to:"station",guide:`用系統掃整批 ${QA_LOT}`,lines:()=>[["sys","你坐下，把整批 25 片丟進系統。"]],mini:miniQAScan,
+   post:()=>{const R=ST.d.rev.qa,ok=R.ans.filter(a=>a.ok).length,f=qaFlags();return [["sys",`你親手看了 ${R.ids.length} 片，判對 ${ok} 片。`],["sys",`加上 AI 自己有把握的 ${R.auto.length} 片，系統現在標出 ${f.size} 片可能有缺陷。`]]}},
+  {seg:"decide",real:"趕出貨的壓力很真實，但出貨前的品質關卡通常不能跳過。要例外放行，一般需要權責主管簽核並留下紀錄。",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg",`品保你好，我製造部小美。${QA_LOT} 六點半要上車，客戶那邊已經在排產線了。`],["mfg","一條刮痕而已，可以先放了吧？"],["me","我還在看，給我一點時間，四點半前給你答案。"]]},
+  {seg:"decide",to:"station",guide:"做出判決：放、擋，還是挑片",mini:miniQADecide,post:()=>[["sys",{all:"你在系統上按下「放行」。",hold:"你在系統上按下「整批扣留」，寫下原因：刮痕待全檢。",pick:`你把系統標出的 ${qaFlags().size} 片拉出來，其他的放行。`}[ST.d.qa]]]},
+  {seg:"ship",to:"lead",guide:"跟王組長回報出貨結果",real:"挑片的前提是每一片都看得到。有了每片的晶圓圖，才有辦法只拿掉壞的，而不是整批放或整批擋。",lines:()=>{const o=qaOutcome(ST.d.qa);if(!ST.d.chg.qa){ST.d.chg.qa=1;if(o.cost)charge(-o.cost,o.label,null,400)}
+    return [["lead","六點半了，那批貨怎麼樣？"],["me",{all:"我整批放了。",hold:"我整批擋下來，等白天全檢。",pick:`我挑掉 ${o.pulled} 片，其他的出貨了。`}[ST.d.qa]],
+      ST.d.qa==="hold"?["lead","擋是安全，但客戶要晚一天收到貨。下次如果能只拿掉壞的那幾片，就不用整批等。"]:o.bad?["lead",`下游剛回報：有 ${o.bad} 片有缺陷跟著出去了。${ST.d.qa==="all"?"整批都要被退回來。":"還好只是少數幾片。"}`]:["lead","下游回報沒問題。做得好。"]]}},
+  {seg:"ship",end:true,lines:()=>[["sys","出貨車開走了。你脫下無塵衣，天剛亮。"]]}
+];
+function miniQAScan(done){const L=lotById(QA_LOT),ws=L.w.slice();
+  const order=ws.slice().sort((a,b)=>(b.pred!==0)-(a.pred!==0)||a.conf-b.conf);const ids=order.filter(w=>w.conf<.9||w.pred===6||w.pred!==0).slice(0,8).map(w=>w.id),auto=ws.filter(w=>!ids.includes(w.id)).map(w=>w.id);
+  const s=aiSummary(L);
+  panel(`系統掃描：${QA_LOT}`,"AI 先看過整批",`<p>AI 看完 25 片：<b>${esc(s.top)}</b>。其中 <b>${ids.length}</b> 片它比較沒把握，或判成有缺陷，送你確認；其他 ${auto.length} 片它很有把握。</p>
+    ${lotThumbs(L)}<p class="fine" style="margin-top:8px">橘紅框＝送你看的片。灰藍＝良品 die、橘紅＝不良 die。</p>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-p" type="button" id="qaGo">開始確認 ${ids.length} 片</button></div>`);
+  $("#pB").querySelectorAll("[data-lw]").forEach(cv=>{if(ids.includes(cv.dataset.lw))cv.classList.add("flag")});drawThumbs($("#pB"));
+  $("#qaGo").onclick=()=>{hidePanel();miniReview(done,"qa",{ids,auto,nc:true})};$("#qaGo").focus()}
+function miniQADecide(done){const f=qaFlags();const opt=[["all","整批放行","照原訂時間出貨。抽檢那片刮痕可能只是個案。"],["hold","整批擋下","等白天全檢再說，出貨延誤一天（約 NT$40,000）。"],["pick",`挑片放行`,`拿掉系統標出的 ${f.size} 片，其他 ${25-f.size} 片照常出貨。`]];let pk=null;
+  const render=()=>{panel(`判決：${QA_LOT}`,"放、擋，還是挑片",`<p>你是品保，這個決定由你簽名。</p><div class="opts3">${opt.map(o=>`<button class="opt" type="button" aria-pressed="${pk===o[0]}" data-q="${o[0]}"><big style="font-size:24px">${o[1]}</big><span>${o[2]}</span></button>`).join("")}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-p" type="button" id="qaOk" ${pk?"":"disabled"}>${pk?"簽名送出":"先選一個"}</button></div>`);
+    $("#pB").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{pk=b.dataset.q;sfx("blip");render()});$("#qaOk").onclick=()=>{ST.d.qa=pk;hidePanel();done()}};
+  render()}
+
+/* ---------- 製程整合工程師：四批貨的判決 ---------- */
+const SEGS_PIE={
+  call:{name:"電性測試結果",sub:"凌晨一點十分，手機亮了。",t:(24+1)*60+10,scene(){}},
+  tri:{name:"四批貨的判決",sub:"一點四十分。八點，這四批要出給封測廠。",t:(24+1)*60+40,scene(){}},
+  root:{name:"找原因",sub:"三點。擋下來的貨，要說得出為什麼。",t:(24+3)*60,enter(){if(!ST.d.evIds){const L=lotById(PIE_SYS);ST.d.evLot=L.lot;ST.d.evPat="Edge-Ring";ST.d.evIds=shuffle(L.w.filter(w=>w.y===4).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==4).map(w=>w.id)).slice(0,2));save()}},scene(){boardShow(true,PIE_SYS)}},
+  client:{name:"客戶窗口來電",sub:"清晨七點半。",t:(24+7)*60+30,scene(){boardShow(false)}},
+  ship:{name:"八點出貨",sub:"出貨車準時到了。",t:(24+8)*60,scene(){}}
+};
+function pieOutcome(){const out=[];let total=0;for(const id of PIE_LOTS){const L=lotById(id),c=ST.d.lots[id];let cost=0,label="";
+    if(c==="ship"){const bad=L.w.filter(w=>w.y!==0).length;cost=Math.min(LOT_RETURN_CAP,bad*COST.miss);label=bad?`${id} 出貨，${bad} 片有缺陷${bad*COST.miss>LOT_RETURN_CAP?"，整批客退":""}`:`${id} 出貨，全部正常`}
+    else if(c==="hold"){const bad=L.w.filter(w=>w.y!==0).length;cost=DELAY_COST;label=bad>=5?`${id} 擋下，擋得對（延誤成本）`:`${id} 擋下，但其實幾乎沒問題（延誤成本）`}
+    else{const sh=L.w.filter(w=>w.pred===0),pulled=L.w.filter(w=>w.pred!==0);const bad=sh.filter(w=>w.y!==0).length,gp=pulled.filter(w=>w.y===0).length;cost=bad*COST.miss+gp*COST.false;label=`${id} 挑片：出 ${sh.length} 片${bad?`，其中 ${bad} 片有缺陷`:""}${gp?`，拉掉的好片 ${gp} 片`:""}`}
+    out.push({id,c,cost,label});total+=cost}
+  return {out,total}}
+const TALK_PIE={
+  coffee:TALK_REVIEW.coffee,
+  senior:()=>[["hong","測試機那邊我都確認過了，探針卡正常，資料應該可信。"]],
+  lead:()=>[["lead","整合是貨的主人。出不出，你說了算，但要說得出理由。"]],
+  fse:()=>ST.d.evPick?null:[["fse","有需要查機台再叫我。"]],
+  etch:()=>[["sys","DRY-07 蝕刻機台。螢幕上是製程參數，今晚看起來正常。"]],
+  board:()=>[["sys","良率看板上，每一批的良率都列在這裡。"]],
+  station:()=>[["sys","複判工作站。四批的晶圓圖都在系統裡。"]]
+};
+const BEATS_PIE=[
+  {seg:"call",real:"製程整合工程師常被叫作「貨的主人」：一批貨從投片到出貨，出了狀況要判斷能不能走，也要跟客戶解釋。",ring:["測試課・俊宏","來電","接聽"],lines:()=>[["hong","整合嗎？我測試課俊宏。四批貨的晶圓針測結果出來了，八點要出給封測廠。"],["hong","其中一批的良率看起來怪怪的。你最好親自看一下。"],["me","我進來。"]]},
+  {seg:"tri",to:"senior",guide:"找測試課的俊宏",real:"晶圓針測會把每一顆 die 都通電測一次，測完的好壞就畫成晶圓圖。整批的圖放在一起看，才看得出是個案還是系統性的問題。",lines:()=>[["hong","四批的晶圓圖都進系統了，AI 也先分類過一輪。"],["hong","每一批你都要決定：出貨、擋下，或挑片只出好的。"],["me","好，我去工作站看。"]]},
+  {seg:"tri",to:"station",guide:"在工作站判四批貨",lines:()=>[["sys","你把四批的結果並排打開。"]],mini:miniPIELots,
+   post:()=>{const c=ST.d.lots;return [["hong",c[PIE_SYS]==="ship"?`你要放 ${PIE_SYS}？那批邊緣一圈都是壞的……好吧，你是貨的主人。`:`${PIE_SYS} 擋下來是對的，那批邊緣一整圈都不對勁。`],["me","接下來要查出原因。"]]}},
+  {seg:"root",to:"board",guide:`看良率看板，找出 ${PIE_SYS} 的原因`,real:"找原因時，先問共通點：同一台機台、同一個腔體、同一段時間。晶圓圖的形狀常能縮小範圍。",lines:()=>[["sys",`良率看板上，${PIE_SYS} 的柱子是紅的。你調出它的晶圓圖。`]],mini:miniBoard,post:()=>[["sys",`你寫下：主要圖樣 Edge-Ring，建議先查「${HINT[ST.d.evPick]}」。`]]},
+  {seg:"root",to:"fse",guide:"找設備工程師阿哲確認",lines:()=>[["fse",ST.d.evOk?"邊緣一圈？我查一下……DRY-07 那段時間的邊緣蝕刻參數真的有飄。我來調。":"你說的方向我查了，看起來沒問題。不過邊緣一圈的話，通常先看邊緣相關的製程……我去查 DRY-07。"],["fse","找到了，參數有飄。謝謝你的晶圓圖，省我好幾個小時。"]]},
+  {seg:"client",real:"出貨有變動時，越早、越清楚地告訴客戶越好：哪幾批、為什麼、什麼時候能補。",ring:["客戶窗口・怡君","來電","接聽"],lines:()=>[["yi","早安，我怡君。客戶在問：八點那四批會不會到齊？他們早班要上線。"]],
+   mini(done){const held=PIE_LOTS.filter(id=>ST.d.lots[id]!=="ship");if(!held.length){ST.d.honest="na";done();return}
+     say([["me",`（${held.length} 批有擋下或挑片……）`]],null,{choice:[["照實說：哪幾批有變動、為什麼、什麼時候補",()=>{ST.d.honest="yes";done()}],["先說都會到，白天再想辦法",()=>{ST.d.honest="no";done()}]]})},
+   post:()=>ST.d.honest==="yes"?[["yi","了解，我先跟客戶說明，請他們調整上線順序。謝謝你講清楚。"]]:ST.d.honest==="no"?[["yi","好，那我跟客戶說都會到。"],["sys","你掛上電話，心裡有點不安。"]]:[["yi","太好了，四批都會到，我跟客戶說。"]]},
+  {seg:"ship",to:"lead",guide:"跟王組長回報出貨結果",lines:()=>{const o=pieOutcome();if(!ST.d.chg.ship){ST.d.chg.ship=1;o.out.forEach((r,k)=>{if(r.cost)charge(-r.cost,r.label,null,400+k*500)});if(ST.d.honest==="no")charge(-20000,"客戶上線才發現少貨",null,400+o.out.length*500)}
+    const shippedBad=o.out.filter(r=>r.c==="ship"&&lotById(r.id).w.some(w=>w.y!==0)).length;
+    return [["lead","八點了。四批的結果呢？"],["me",PIE_LOTS.map(id=>`${id}：${({ship:"出貨",hold:"擋下",pick:"挑片"})[ST.d.lots[id]]}`).join("，")+"。"],
+      shippedBad?["lead",`封測廠剛回報，有出貨的批裡發現缺陷。${ST.d.lots[PIE_SYS]==="ship"?`尤其 ${PIE_SYS}，整批要退回來。`:""}`]:["lead","封測廠沒有回報問題。判得好。"],
+      ST.d.honest==="no"?["lead","還有，客戶說他們排了四批的產線，結果少貨。下次要先講。"]:["lead","客戶那邊也溝通好了。"]]}},
+  {seg:"ship",end:true,lines:()=>[["sys","出貨車開走。你把報告寄出去，終於可以回家睡覺。"]]}
+];
+function miniPIELots(done){ST.d.lots=ST.d.lots||{};const P=ST.d.lots;
+  const render=()=>{panel("四批貨的判決","八點出貨給封測廠",`<p>每一批都看 AI 的分類摘要和晶圓圖，選「出貨」、「挑片」（只出 AI 判成 none 的片，其他拉掉）或「擋下」（延誤約 NT$40,000）。</p>
+    <div class="lots4">${PIE_LOTS.map(id=>{const L=lotById(id),s=aiSummary(L);return `<div class="lotc"><b>${id}</b><span class="fine">AI：${esc(s.top)}・沒把握 ${s.low} 片</span>${lotThumbs(L)}
+      <div class="seg3">${[["ship","出貨"],["pick","挑片"],["hold","擋下"]].map(o=>`<button class="btn" type="button" data-l="${id}" data-c="${o[0]}" aria-pressed="${P[id]===o[0]}">${o[1]}</button>`).join("")}</div></div>`}).join("")}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-p" type="button" id="pieOk" ${PIE_LOTS.every(id=>P[id])?"":"disabled"}>送出判決</button></div>`);
+    drawThumbs($("#pB"));$("#pB").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{P[b.dataset.l]=b.dataset.c;sfx("blip");save();const sc=$("#pB").scrollTop;render();$("#pB").scrollTop=sc});
+    $("#pieOk").onclick=()=>{hidePanel();done()}};
+  render()}
+
+/* ---------- 角色表 ---------- */
+const ROLES={
+  review:{name:"複判工程師",segs:SEGS_REVIEW,talk:TALK_REVIEW,beats:BEATS_REVIEW,tau:null},
+  qa:{name:"品保工程師",segs:SEGS_QA,talk:TALK_QA,beats:BEATS_QA,tau:.9,npc:["夜班組長・阿凱",0xc75a1a,0x2b2b2b,false]},
+  pie:{name:"製程整合工程師",segs:SEGS_PIE,talk:TALK_PIE,beats:BEATS_PIE,tau:.9,npc:["測試課・俊宏",0x5a7d2f,0x3a2a1a,false]}
+};
+function finishRole(){const RD=ROLES[ST.role],money=ST.d.money,spent=START_MONEY-money,name=ST.name||"值班工程師",revs=allRev(),acc=revs.length?revs.filter(r=>r.ok).length/revs.length:null;
+  const rank=money<0?`被主管約談的${RD.name}`:money>=START_MONEY*.8?`可靠的${RD.name}`:money>=START_MONEY*.5?`還在學的${RD.name}`:`辛苦的${RD.name}`;
+  let stats,rep,w,cap;
+  if(ST.role==="qa"){const o=qaOutcome(ST.d.qa);stats=[["剩下的良率獎金",fmt(money)],["判決",{all:"整批放行",hold:"整批擋下",pick:"挑片放行"}[ST.d.qa]],["親手確認",`${revs.length} 片`],["確認正確率",acc==null?"—":`${Math.round(acc*100)}%`],["跟著出貨的缺陷",`${o.bad} 片`],["拉掉的好片",`${o.goodPulled} 片`]];
+    rep=[`${hhmm(SEGS.call.t)}，夜班打來：${QA_LOT} 抽檢看到刮痕，六點半要出貨。`,`你沒有只看抽檢的 3 片，而是讓系統把 25 片的晶圓圖都跑一次，親手確認了 AI 沒把握的 ${revs.length} 片${acc==null?"":`，判對 ${Math.round(acc*100)}%`}。`,
+      `最後你選擇「${{all:"整批放行",hold:"整批擋下",pick:"挑片放行"}[ST.d.qa]}」：${o.label}。`,`這批真正有缺陷的有 ${lotById(QA_LOT).w.filter(w=>w.y!==0).length} 片（都是刮痕）。`];
+    w=lotById(QA_LOT).w.find(w=>w.y===8);cap=`${QA_LOT} · 品保判決：${{all:"放行",hold:"擋下",pick:"挑片"}[ST.d.qa]}`}
+  else{const o=pieOutcome();const right=PIE_LOTS.filter(id=>{const bad=lotById(id).w.filter(w=>w.y!==0).length;const c=ST.d.lots[id];return bad>=5?c!=="ship":c!=="hold"}).length;
+    stats=[["剩下的良率獎金",fmt(money)],["判對的批數",`${right}／4`],[`${PIE_SYS}`,({ship:"出貨",hold:"擋下",pick:"挑片"})[ST.d.lots[PIE_SYS]]],["找原因",ST.d.evOk?"方向正確":"方向偏了"],["跟客戶",ST.d.honest==="no"?"沒講清楚":"講清楚了"],["合計扣款",fmt(-spent)]];
+    rep=[`${hhmm(SEGS.call.t)}，測試課傳來四批貨的晶圓針測結果，八點要出貨。`,...o.out.map(r=>r.label+"。"),`${PIE_SYS} 的圖樣是 Edge-Ring，你建議先查「${HINT[ST.d.evPick]}」${ST.d.evOk?"，方向正確":"，後來才找到是蝕刻邊緣的參數飄掉"}。`,
+      ST.d.honest==="yes"?"出貨有變動，你一早就跟客戶講清楚。":ST.d.honest==="no"?"你沒有先跟客戶說少貨，客戶上線才發現。":"四批都照常出貨。"];
+    w=wById[ST.d.evIds[0]];cap=`${PIE_SYS} · Edge-Ring · 四批判對 ${right}`}
+  $("#eT").textContent=`下班了，${name}`;$("#eS").textContent=`今天的角色：${RD.name}。稱號：${rank}。良率獎金剩下 ${fmt(money)}（扣了 ${fmt(spent)}）。`;
+  $("#eStats").innerHTML=stats.map(s=>`<div class="st"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join("");
+  const segKeys=[...new Set(BEATS.map(b=>b.seg))];$("#eTl").innerHTML=segKeys.map(k=>`<div><b>${hhmm(SEGS[k].t)}</b><span>${esc(SEGS[k].name)}</span></div>`).join("");
+  $("#eCmp").innerHTML="";$("#eCmp").previousElementSibling.hidden=true;$("#eMiss").innerHTML="";$("#eMissH").textContent="";
+  const L=ST.d.ledger;$("#eLedH").textContent=L.length?`扣款明細（${L.length} 筆）`:"扣款明細：一筆都沒有！";
+  $("#eLed").innerHTML=L.map(e=>`<div><b>${hhmm(e[0])}</b><span>${esc(e[1])}</span><b class="${e[2]<0?"neg":"pos"}">${e[2]>0?"+":""}${fmt(e[2])}</b></div>`).join("")+(L.length?`<div><b></b><span><b>合計</b></span><b class="neg">${fmt(-spent)}</b></div>`:"");
+  $("#eRep").innerHTML=rep.map(p=>`<p>${esc(p)}</p>`).join("");
+  ST.sum={text:`夜班複判｜${RD.name}｜${name}・${rank}\n良率獎金剩下 ${fmt(money)}／${fmt(START_MONEY)}\n`+stats.slice(1).map(s=>`${s[0]}：${s[1]}`).join("\n")};
+  makeCard(stats,rank,name,{head:`夜班複判 · ${RD.name}`,w,cap});
+  const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;store.set("wn_best",b);store.del("wn_save");
+  document.querySelectorAll(".fly").forEach(f=>f.remove());hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end")}
+
 function curBeat(){return ST&&BEATS[ST.bi]}
-function save(){if(ST)store.set("wn_save",{bi:ST.bi,clock:ST.clock,d:ST.d,name:ST.name})}
-function startGame(fresh){
-  const sv=fresh?null:store.get("wn_save",null);
+function save(){if(ST)store.set("wn_save",{bi:ST.bi,clock:ST.clock,d:ST.d,name:ST.name,role:ST.role})}
+function startGame(fresh,role){
+  const sv=fresh?null:store.get("wn_save",null);role=sv?sv.role||"review":role||"review";const RD=ROLES[role];SEGS=RD.segs;TALK=RD.talk;BEATS=RD.beats;
   if(sv&&sv.d.money==null){sv.d.money=START_MONEY;sv.d.ledger=[];sv.d.chg={}}
-  ST=sv?{...sv,seg:null}:{bi:0,seg:null,clock:22*60,d:{rev:{},money:START_MONEY,ledger:[],chg:{}},name:$("#pname").value.trim().slice(0,12)};
+  ST=sv?{...sv,seg:null,role}:{role,bi:0,seg:null,clock:SEGS[BEATS[0].seg].t,d:{rev:{},money:START_MONEY,ledger:[],chg:{},tau:RD.tau},name:$("#pname").value.trim().slice(0,12)};
   store.set("wn_name",$("#pname").value.trim());
   $("#home").hidden=true;$("#end").hidden=true;$("#hud").hidden=false;$("#room").hidden=false;sndUI();
-  boardShow(false);etchState(false);personAs(false);$("#h-senior").style.opacity=1;stationShow(null,0);nextBeat();
+  if(G3===null&&!startGame.tried){startGame.tried=1;G3=init3D()}if(G3){G3.reset();G3.start()}
+  boardShow(false);etchState(false);if(RD.npc)setNpc(...RD.npc);else personAs(false);seniorGone(false);stationShow(null,0);nextBeat();
 }
 function nextBeat(){
   const B=curBeat();if(!B)return;
   if(ST.seg!==B.seg){ST.seg=B.seg;const S=SEGS[B.seg];ST.clock=Math.max(ST.clock,S.t);
-    if(B.seg==="alarm"&&!ST.d.evLot)prepEvent();if(B.seg!=="hand")$("#h-senior").style.opacity=B.seg==="dawn"?1:.25;
+    if(ST.role==="review"){if(B.seg==="alarm"&&!ST.d.evLot)prepEvent();if(B.seg!=="hand")seniorGone(B.seg!=="dawn")}if(S.enter)S.enter();
     S.scene();
     hud();save();titleCard(S,()=>go(B));return}
   go(B);
@@ -471,7 +791,8 @@ function prepEvent(){const L=shuffle(lotsOf("event"))[0];const cnt={};L.w.forEac
   ST.d.evIds=shuffle(L.w.filter(w=>w.y===top).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==top).map(w=>w.id)).slice(0,2))}
 function used(){return new Set(Object.values(ST.d.rev).flatMap(r=>r.ids.concat(r.auto)).concat(ST.d.rushIds||[]))}
 function rushIds(){const u=used();return shuffle(lotsOf("mixed").flatMap(l=>l.w).filter(w=>!u.has(w.id)&&(w.conf<ST.d.tau||w.pred===6))).slice(0,8).map(w=>w.id)}
-function miniReview(done,key){
+function miniReview(done,key,opt){
+  if(!ST.d.rev[key]&&opt){ST.d.rev[key]={ids:opt.ids,ans:[],auto:opt.auto||[],nc:!!opt.nc};save()}
   if(!ST.d.rev[key]){const n=key==="r1"?ST.d.q1:ST.d.q2,t=ST.d.tau,u=used(),ws=lotsOf("mixed").flatMap(l=>l.w).filter(w=>!u.has(w.id));
     const ids=shuffle(ws.filter(w=>w.conf<t||w.pred===6)).slice(0,n).map(w=>w.id);
     if(key==="r2"&&ids.length){const nf=DATA.lots.flatMap(l=>l.w).find(w=>w.pred===6&&!u.has(w.id));if(nf&&!ids.includes(nf.id))ids[ids.length-1]=nf.id}
@@ -492,7 +813,7 @@ function miniReview(done,key){
     miniReview.key=e=>{if(locked){if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#nx")&&$("#nx").click()}return}
       if(e.key>="1"&&e.key<="9"){pick(+e.key-1)}else if(e.key==="Enter"){e.preventDefault();pick(w.pred)}else if(e.key==="h"||e.key==="H")$("#camB").click()};
     function pick(k){if(locked)return;locked=true;const ok=k===w.y;R.ans.push({k,ok});save();sfx(ok?"ok":"no");
-      if(!ok)charge(-errCost(w,k),w.y!==0&&k===0?"漏判":w.y===0?"誤報":"類別判錯",$("#big"));else if(k!==w.pred&&errCost(w,w.pred))toast(`推翻 AI 推翻得對：幫這一班省下 ${fmt(errCost(w,w.pred))}`);
+      if(!ok&&!R.nc)charge(-errCost(w,k),w.y!==0&&k===0?"漏判":w.y===0?"誤報":"類別判錯",$("#big"));else if(k!==w.pred&&errCost(w,w.pred))toast(`推翻 AI 推翻得對：幫這一班省下 ${fmt(errCost(w,w.pred))}`);
       if(ok){const seen=store.get("wn_seen",{});seen[C[w.y]]=(seen[C[w.y]]||0)+1;store.set("wn_seen",seen)}
       $("#pB").querySelectorAll(".cls .btn,#agree").forEach(b=>b.disabled=true);
       $("#vd").innerHTML=`<div class="verdict ${ok?"ok":"no"}">${ok?`✔ 判對了：${C[w.y]}`+(k!==w.pred?"。你推翻了 AI，而且推翻得對！":""):`✖ 標準答案是 ${C[w.y]}，你判成 ${C[k]}`+(w.y!==0&&k===0?"：漏判，問題流到下一站了。":"。")}</div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-p" type="button" id="nx">${i+1<R.ids.length?"下一片":"完成這一批"} <kbd>空白</kbd></button></div>`;
@@ -523,7 +844,7 @@ function miniBoard(done){const ids=ST.d.evIds,top=C.indexOf(ST.d.evPat);let step
 /* ---------- 結算：照玩家實際做的事寫 ---------- */
 function allRev(){const out=[];for(const r of Object.values(ST.d.rev))r.ans.forEach((a,k)=>out.push({w:wById[r.ids[k]],k:a.k,ok:a.ok}));return out}
 function errCost(w,k){if(k===w.y)return 0;return (w.y!==0&&k===0)?COST.miss:(w.y===0?COST.false:COST.wrong)}
-function finish(){
+function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousElementSibling.hidden=false;
   const R=allRev(),A=Object.values(ST.d.rev).flatMap(r=>r.auto).map(id=>wById[id]),rush=(ST.d.rushIds||[]).map(id=>wById[id]);
   const acc=R.length?R.filter(r=>r.ok).length/R.length:1,ov=R.filter(r=>r.k!==r.w.pred),ovOk=ov.filter(r=>r.ok).length;
   const released=[...A,...rush],relErr=released.filter(w=>w.pred!==w.y),missRel=relErr.filter(w=>w.y!==0&&w.pred===0).length;
@@ -557,17 +878,17 @@ function finish(){
   const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;if(Math.round(acc*100)>=b.acc){b.acc=Math.round(acc*100);b.rank=rank}store.set("wn_best",b);store.del("wn_save");
   document.querySelectorAll(".fly").forEach(f=>f.remove());hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
 }
-function makeCard(stats,rank,name){const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
+function makeCard(stats,rank,name,o){o=o||{head:`夜班複判 · τ ${ST.d.tau.toFixed(2)}`,w:wById[ST.d.evIds[0]],cap:`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`};const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
   x.fillStyle="#0d171d";x.fillRect(0,0,720,1280);const g=x.createRadialGradient(360,390,40,360,390,420);g.addColorStop(0,"#21414f");g.addColorStop(1,"#0d171d");x.fillStyle=g;x.fillRect(0,64,720,800);
-  x.fillStyle="#ffc94a";x.fillRect(0,0,720,64);x.fillStyle="#2a1d00";x.font="700 26px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(`夜班複判 · τ ${ST.d.tau.toFixed(2)} · ${new Date().toLocaleDateString("zh-TW")}`,32,42);
-  const w=wById[ST.d.evIds[0]],R=220,c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=w._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(360-R+xx*c+.5,390-R+yy*c+.5,c-1,c-1)}
-  x.fillStyle="#93a9b2";x.font="500 22px 'Noto Sans TC',sans-serif";x.fillText(`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`,40,650);
+  x.fillStyle="#ffc94a";x.fillRect(0,0,720,64);x.fillStyle="#2a1d00";x.font="700 26px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(`${o.head} · ${new Date().toLocaleDateString("zh-TW")}`,32,42);
+  const w=o.w,R=220,c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=w._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(360-R+xx*c+.5,390-R+yy*c+.5,c-1,c-1)}
+  x.fillStyle="#93a9b2";x.font="500 22px 'Noto Sans TC',sans-serif";x.fillText(o.cap,40,650);
   x.fillStyle="#e6eff2";x.font="900 60px 'Noto Sans TC',sans-serif";x.fillText("下班了",40,725);x.font="700 36px 'Noto Sans TC',sans-serif";x.fillText(`${name}・${rank}`,40,780);
   stats.slice(0,6).forEach((s,i)=>{const cx=40+(i%2)*330,cy=870+Math.floor(i/2)*120;x.fillStyle="#3fd0a8";x.font="700 42px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(s[1],cx,cy);x.fillStyle="#93a9b2";x.font="500 23px 'Noto Sans TC',sans-serif";x.fillText(s[0],cx,cy+34)});
   x.fillStyle="#7d939c";x.font="500 21px 'Noto Sans TC',sans-serif";x.fillText("晶圓圖：WM-811K 測試集・AI：本專題 CNN",40,1240);$("#cardImg").src=cv.toDataURL("image/png")}
-$("#eCopy").onclick=async()=>{const s=ST.sum;const t=`夜班複判｜${s.name}・${s.rank}\n良率獎金剩下 ${fmt(s.money)}／${fmt(START_MONEY)}\n複判正確率 ${Math.round(s.acc*100)}%（${s.R} 片），推翻 AI 且正確 ${s.ovOk}/${s.ov}\nAI 放行中的漏判 ${s.missRel} 片\n錯判成本：你＋AI NT$${Math.round(s.you).toLocaleString()}／全交 AI NT$${Math.round(s.ai).toLocaleString()}`;
+$("#eCopy").onclick=async()=>{const s=ST.sum;const t=s.text||`夜班複判｜${s.name}・${s.rank}\n良率獎金剩下 ${fmt(s.money)}／${fmt(START_MONEY)}\n複判正確率 ${Math.round(s.acc*100)}%（${s.R} 片），推翻 AI 且正確 ${s.ovOk}/${s.ov}\nAI 放行中的漏判 ${s.missRel} 片\n錯判成本：你＋AI NT$${Math.round(s.you).toLocaleString()}／全交 AI NT$${Math.round(s.ai).toLocaleString()}`;
   try{await navigator.clipboard.writeText(t);$("#eMsg").textContent="已複製結算文字。"}catch(e){$("#eMsg").textContent="這個環境不能複製，可以直接截圖。"}};
-$("#eAgain").onclick=()=>startGame(true);
+$("#eAgain").onclick=()=>startGame(true,ST.role);
 $("#eHome").onclick=()=>goHome();
 $("#eCodex").onclick=()=>openCodex();
 
@@ -608,8 +929,9 @@ function homeLoop(){if($("#home").hidden)return;const cv=$("#homeCv"),r=cv.getBo
   if(homeW){x.save();x.translate(Wd/2,H/2);x.rotate(ang);const c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=homeW._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(-R+xx*c+.5,-R+yy*c+.5,c-1,c-1)}x.restore();
     const sy=(Date.now()/12)%(2*R+40)-R-20;x.fillStyle="rgba(63,208,168,.2)";x.fillRect(Wd/2-R-30,H/2+sy,2*R+60,3);x.strokeStyle="rgba(63,208,168,.35)";x.lineWidth=2;x.beginPath();x.arc(Wd/2,H/2,R*1.12,0,7);x.stroke()}
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)ang+=.0015;requestAnimationFrame(homeLoop)}
-$("#goBtn").onclick=()=>{if(DATA)startGame(false)};
-$("#newBtn").onclick=()=>sysBox("從頭開始？","會清掉目前存檔的進度。",[["從頭開始",()=>{store.del("wn_save");startGame(true)}],["取消",()=>{}]]);
+$("#goBtn").onclick=()=>{if(!DATA)return;if(store.get("wn_save",null))startGame(false);else{$("#roles").hidden=!$("#roles").hidden;if(!$("#roles").hidden)$("#roles .rolec").focus()}};
+document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{$("#roles").hidden=true;startGame(true,b.dataset.role)});
+$("#newBtn").onclick=()=>sysBox("從頭開始？","會清掉目前存檔的進度。",[["從頭開始",()=>{store.del("wn_save");homeInit();$("#roles").hidden=false;$("#roles .rolec").focus()}],["取消",()=>{}]]);
 sndUI();homeInit();$("#goBtn").disabled=true;$("#goBtn").textContent="載入晶圓中…";
 fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;for(const l of d.lots)for(const w of l.w){decode(w);wById[w.id]=w}
   const L=shuffle(lotsOf("event"))[0];homeW=L.w.find(w=>w.y!==0)||L.w[0];$("#goBtn").disabled=false;homeInit();requestAnimationFrame(homeLoop)})
