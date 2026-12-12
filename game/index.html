@@ -1003,8 +1003,8 @@ document.addEventListener("keydown",e=>{
 let homeW=null,ang=0;
 function homeInit(){const sv=store.get("wn_save",null),b=store.get("wn_best",null);$("#goBtn").textContent=sv?"繼續值班":"開始值班";$("#newBtn").hidden=!sv;
   $("#homeRec").innerHTML=b?`上過 <b>${b.n}</b> 班・最高正確率 <b>${b.acc}%</b>・最高實領 <b>${b.money==null?"—":fmt(b.money)}</b>・最好的稱號 <b>${esc(b.rank)}</b>`:"";$("#pname").value=sv?sv.name:store.get("wn_name","");sndUI()}
-function homeLoop(){if($("#home").hidden)return;const cv=$("#homeCv"),r=cv.getBoundingClientRect();if(r.width&&cv.width!==Math.round(r.width)){cv.width=Math.round(r.width);cv.height=Math.round(r.height)}
-  const x=cv.getContext("2d"),Wd=cv.width,H=cv.height,R=Math.min(Wd,H)*.36;x.clearRect(0,0,Wd,H);
+function homeLoop(){if($("#home").hidden)return;const cv=$("#homeCv"),r=cv.getBoundingClientRect();if(r.width&&(cv.width!==Math.round(r.width)||cv.height!==Math.round(r.height))){cv.width=Math.round(r.width);cv.height=Math.round(r.height)}
+  const x=cv.getContext("2d"),Wd=cv.width,H0=cv.height,H=Math.min(H0,innerHeight),R=Math.min(Wd,H)*.36;x.clearRect(0,0,Wd,H0);
   if(homeW){x.save();x.translate(Wd/2,H/2);x.rotate(ang);const c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=homeW._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(-R+xx*c+.5,-R+yy*c+.5,c-1,c-1)}x.restore();
     const sy=(Date.now()/12)%(2*R+40)-R-20;x.fillStyle="rgba(63,208,168,.2)";x.fillRect(Wd/2-R-30,H/2+sy,2*R+60,3);x.strokeStyle="rgba(63,208,168,.35)";x.lineWidth=2;x.beginPath();x.arc(Wd/2,H/2,R*1.12,0,7);x.stroke()}
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)ang+=.0015;requestAnimationFrame(homeLoop)}
