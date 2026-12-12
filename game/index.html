@@ -347,6 +347,8 @@ function draw(cv,w,cam){decode(w);const x=cv.getContext("2d"),W=cv.width,c=W/64,
     if(cam){const h=heat(camAt(w._cam,xx,yy));col=col.map((cc,k)=>Math.round(cc*.38+h[k]*.62))}x.fillStyle=`rgb(${col})`;x.fillRect(xx*c+g,yy*c+g,c-2*g,c-2*g)}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const lotsOf=k=>DATA.lots.filter(l=>l.kind===k);
+const mixLots=()=>DATA.lots.filter(l=>l.kind==="mixed"||l.kind==="pool");
+const evLots=()=>DATA.lots.filter(l=>l.kind==="event"||l.dom);
 
 /* ---------- 介面小工具 ---------- */
 function hhmm(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
@@ -852,7 +854,7 @@ function runBeat(B){
 }
 
 /* ---------- 小遊戲 ---------- */
-function tauStats(t){const ws=lotsOf("mixed").flatMap(l=>l.w);let q=0,err=0,miss=0;for(const w of ws){if(w.conf<t||w.pred===6)q++;else if(w.pred!==w.y){err++;if(w.y!==0&&w.pred===0)miss++}}return {q:q/ws.length,err,miss,n:ws.length}}
+function tauStats(t){const ws=mixLots().flatMap(l=>l.w);let q=0,err=0,miss=0;for(const w of ws){if(w.conf<t||w.pred===6)q++;else if(w.pred!==w.y){err++;if(w.y!==0&&w.pred===0)miss++}}return {q:q/ws.length,err,miss,n:ws.length}}
 function queueSize(t){return t>=.97?10:t<=.85?5:8}
 function miniTau(done){
   const opts=[[.85,"放手給 AI","你最輕鬆，AI 放行最多"],[.90,"平衡","工作站的預設值"],[.97,"保守","你最忙，放錯最少"]];let pick=1;
@@ -865,14 +867,14 @@ function miniTau(done){
     $("#tauOk").onclick=()=>{ST.d.tau=opts[pick][0];ST.d.q1=queueSize(ST.d.tau);ST.d.q2=queueSize(ST.d.tau);hidePanel();hud();done()};$("#tauOk").focus()};
   render();
 }
-function prepEvent(){const L=shuffle(lotsOf("event"))[0];const cnt={};L.w.forEach(w=>{if(w.y)cnt[w.y]=(cnt[w.y]||0)+1});
+function prepEvent(){const L=shuffle(evLots())[0];const cnt={};L.w.forEach(w=>{if(w.y)cnt[w.y]=(cnt[w.y]||0)+1});
   const top=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];ST.d.evLot=L.lot;ST.d.evPat=C[top];
   ST.d.evIds=shuffle(L.w.filter(w=>w.y===top).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==top).map(w=>w.id)).slice(0,2))}
 function used(){return new Set(Object.values(ST.d.rev).flatMap(r=>r.ids.concat(r.auto)).concat(ST.d.rushIds||[]))}
-function rushIds(){const u=used();return shuffle(lotsOf("mixed").flatMap(l=>l.w).filter(w=>!u.has(w.id)&&(w.conf<ST.d.tau||w.pred===6))).slice(0,8).map(w=>w.id)}
+function rushIds(){const u=used();return shuffle(mixLots().flatMap(l=>l.w).filter(w=>!u.has(w.id)&&(w.conf<ST.d.tau||w.pred===6))).slice(0,8).map(w=>w.id)}
 function miniReview(done,key,opt){
   if(!ST.d.rev[key]&&opt){ST.d.rev[key]={ids:opt.ids,ans:[],auto:opt.auto||[],nc:!!opt.nc};save()}
-  if(!ST.d.rev[key]){const n=key==="r1"?ST.d.q1:ST.d.q2,t=ST.d.tau,u=used(),ws=lotsOf("mixed").flatMap(l=>l.w).filter(w=>!u.has(w.id));
+  if(!ST.d.rev[key]){const n=key==="r1"?ST.d.q1:ST.d.q2,t=ST.d.tau,u=used(),ws=mixLots().flatMap(l=>l.w).filter(w=>!u.has(w.id));
     const ids=shuffle(ws.filter(w=>w.conf<t||w.pred===6)).slice(0,n).map(w=>w.id);
     if(key==="r2"&&ids.length){const nf=DATA.lots.flatMap(l=>l.w).find(w=>w.pred===6&&!u.has(w.id));if(nf&&!ids.includes(nf.id))ids[ids.length-1]=nf.id}
     const auto=shuffle(ws.filter(w=>w.conf>=t&&w.pred!==6)).slice(0,Math.round(n*(t>=.97?1.5:t<=.85?4:2.5))).map(w=>w.id);
@@ -960,7 +962,7 @@ function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousE
 function makeCard(stats,rank,name,o){o=o||{head:`夜班複判 · τ ${ST.d.tau.toFixed(2)}`,w:wById[ST.d.evIds[0]],cap:`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`};const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
   x.fillStyle="#0d171d";x.fillRect(0,0,720,1280);const g=x.createRadialGradient(360,390,40,360,390,420);g.addColorStop(0,"#21414f");g.addColorStop(1,"#0d171d");x.fillStyle=g;x.fillRect(0,64,720,800);
   x.fillStyle="#ffc94a";x.fillRect(0,0,720,64);x.fillStyle="#2a1d00";x.font="700 26px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(`${o.head} · ${new Date().toLocaleDateString("zh-TW")}`,32,42);
-  const w=o.w,R=220,c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=w._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(360-R+xx*c+.5,390-R+yy*c+.5,c-1,c-1)}
+  const w=decode(o.w),R=220,c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=w._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(360-R+xx*c+.5,390-R+yy*c+.5,c-1,c-1)}
   x.fillStyle="#93a9b2";x.font="500 22px 'Noto Sans TC',sans-serif";x.fillText(o.cap,40,650);
   x.fillStyle="#e6eff2";x.font="900 60px 'Noto Sans TC',sans-serif";x.fillText("下班了",40,725);x.font="700 36px 'Noto Sans TC',sans-serif";x.fillText(`${name}・${rank}`,40,780);
   stats.slice(0,6).forEach((s,i)=>{const cx=40+(i%2)*330,cy=870+Math.floor(i/2)*120;x.fillStyle="#3fd0a8";x.font="700 42px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(s[1],cx,cy);x.fillStyle="#93a9b2";x.font="500 23px 'Noto Sans TC',sans-serif";x.fillText(s[0],cx,cy+34)});
@@ -1001,8 +1003,11 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- 主頁 ---------- */
 let homeW=null,ang=0;
+/* 晶圓池：測試集裡另外 620 批、約一萬片，背景載入；載入前先用主檔的 368 片 */
+function loadPool(){fetch("wafers_pool.json").then(r=>r.ok?r.json():null).then(p=>{if(!p)return;for(const l of p.lots){for(const w of l.w){w.pred=w.p[0][0];w.conf=w.p[0][1];wById[w.id]=w}DATA.lots.push(l)}
+  DATA.poolN=p.lots.reduce((s,l)=>s+l.w.length,0);homeInit()}).catch(()=>{})}
 function homeInit(){const sv=store.get("wn_save",null),b=store.get("wn_best",null);$("#goBtn").textContent=sv?"繼續值班":"開始值班";$("#newBtn").hidden=!sv;
-  $("#homeRec").innerHTML=b?`上過 <b>${b.n}</b> 班・最高正確率 <b>${b.acc}%</b>・最高實領 <b>${b.money==null?"—":fmt(b.money)}</b>・最好的稱號 <b>${esc(b.rank)}</b>`:"";$("#pname").value=sv?sv.name:store.get("wn_name","");sndUI()}
+  $("#homeRec").innerHTML=(DATA?`晶圓庫 <b>${DATA.lots.reduce((s,l)=>s+l.w.length,0).toLocaleString()}</b> 片真實晶圓圖・`:"")+(b?`上過 <b>${b.n}</b> 班・最高正確率 <b>${b.acc}%</b>・最高實領 <b>${b.money==null?"—":fmt(b.money)}</b>・最好的稱號 <b>${esc(b.rank)}</b>`:"");$("#pname").value=sv?sv.name:store.get("wn_name","");sndUI()}
 function homeLoop(){if($("#home").hidden)return;const cv=$("#homeCv"),r=cv.getBoundingClientRect();if(r.width&&(cv.width!==Math.round(r.width)||cv.height!==Math.round(r.height))){cv.width=Math.round(r.width);cv.height=Math.round(r.height)}
   const x=cv.getContext("2d"),Wd=cv.width,H0=cv.height,H=Math.min(H0,innerHeight),R=Math.min(Wd,H)*.36;x.clearRect(0,0,Wd,H0);
   if(homeW){x.save();x.translate(Wd/2,H/2);x.rotate(ang);const c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=homeW._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(-R+xx*c+.5,-R+yy*c+.5,c-1,c-1)}x.restore();
@@ -1012,7 +1017,7 @@ $("#goBtn").onclick=()=>{if(!DATA)return;if(store.get("wn_save",null))startGame(
 document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{$("#roles").hidden=true;startGame(true,b.dataset.role)});
 $("#newBtn").onclick=()=>sysBox("從頭開始？","會清掉目前存檔的進度。",[["從頭開始",()=>{store.del("wn_save");homeInit();$("#roles").hidden=false;$("#roles .rolec").focus()}],["取消",()=>{}]]);
 sndUI();homeInit();$("#goBtn").disabled=true;$("#goBtn").textContent="載入晶圓中…";
-fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;for(const l of d.lots)for(const w of l.w){decode(w);wById[w.id]=w}
+fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;loadPool();for(const l of d.lots)for(const w of l.w){decode(w);wById[w.id]=w}
   const L=shuffle(lotsOf("event"))[0];homeW=L.w.find(w=>w.y!==0)||L.w[0];$("#goBtn").disabled=false;homeInit();requestAnimationFrame(homeLoop)})
  .catch(()=>{$("#goBtn").textContent="晶圓資料載入失敗，請重新整理"});
 window.__wn={get ST(){return ST}};
