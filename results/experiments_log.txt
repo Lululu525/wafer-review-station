@@ -1,0 +1,115 @@
+資料讀取完成 16s：train 121,231／val 17,272／test 34,447
+RF {"accuracy": 0.9453, "macro_precision": 0.8479, "macro_recall": 0.6214, "macro_f1": 0.6837, "miss_rate": 0.3349, "overkill_rate": 0.0018} fit 12s
+device: cuda NVIDIA GeForce RTX 3050 Ti Laptop GPU
+[cnn_base] epoch  1 loss 0.8307 val acc 0.9174 val F1 0.2762
+[cnn_base] epoch  2 loss 0.3377 val acc 0.9194 val F1 0.3585
+[cnn_base] epoch  3 loss 0.2604 val acc 0.9186 val F1 0.5552
+[cnn_base] epoch  4 loss 0.2064 val acc 0.9376 val F1 0.4609
+[cnn_base] epoch  5 loss 0.1808 val acc 0.9314 val F1 0.3988
+[cnn_base] epoch  6 loss 0.1637 val acc 0.9390 val F1 0.5778
+[cnn_base] epoch  7 loss 0.1484 val acc 0.9510 val F1 0.5978
+[cnn_base] epoch  8 loss 0.1400 val acc 0.9523 val F1 0.6848
+[cnn_base] epoch  9 loss 0.1269 val acc 0.9484 val F1 0.6912
+[cnn_base] epoch 10 loss 0.1163 val acc 0.9627 val F1 0.7482
+[cnn_base] epoch 11 loss 0.1105 val acc 0.9623 val F1 0.7955
+[cnn_base] epoch 12 loss 0.1000 val acc 0.9683 val F1 0.8067
+[cnn_base] epoch 13 loss 0.0893 val acc 0.9681 val F1 0.7943
+[cnn_base] epoch 14 loss 0.0892 val acc 0.9712 val F1 0.8231
+[cnn_base] epoch 15 loss 0.0868 val acc 0.9708 val F1 0.8098
+[cnn_base] best epoch 14  test {"accuracy": 0.9688, "macro_precision": 0.878, "macro_recall": 0.7823, "macro_f1": 0.8214, "miss_rate": 0.1134, "overkill_rate": 0.0048} train 248s
+[cnn_sample] epoch  1 loss 1.0456 val acc 0.9218 val F1 0.3899
+[cnn_sample] epoch  2 loss 0.5874 val acc 0.9366 val F1 0.4571
+[cnn_sample] epoch  3 loss 0.4268 val acc 0.9445 val F1 0.5560
+[cnn_sample] epoch  4 loss 0.3455 val acc 0.9518 val F1 0.6429
+[cnn_sample] epoch  5 loss 0.2933 val acc 0.9156 val F1 0.5801
+[cnn_sample] epoch  6 loss 0.2608 val acc 0.9149 val F1 0.6197
+[cnn_sample] epoch  7 loss 0.2309 val acc 0.9147 val F1 0.6523
+[cnn_sample] epoch  8 loss 0.1999 val acc 0.9369 val F1 0.6840
+[cnn_sample] epoch  9 loss 0.1865 val acc 0.9503 val F1 0.8029
+[cnn_sample] epoch 10 loss 0.1667 val acc 0.9671 val F1 0.8031
+[cnn_sample] epoch 11 loss 0.1482 val acc 0.9690 val F1 0.8092
+[cnn_sample] epoch 12 loss 0.1280 val acc 0.9698 val F1 0.8245
+[cnn_sample] epoch 13 loss 0.1129 val acc 0.9718 val F1 0.8319
+[cnn_sample] epoch 14 loss 0.1022 val acc 0.9711 val F1 0.8342
+[cnn_sample] epoch 15 loss 0.0976 val acc 0.9716 val F1 0.8357
+[cnn_sample] best epoch 15  test {"accuracy": 0.9715, "macro_precision": 0.8672, "macro_recall": 0.845, "macro_f1": 0.8549, "miss_rate": 0.0707, "overkill_rate": 0.0095} train 248s
+[cnn_weight] epoch  1 loss 1.4221 val acc 0.9097 val F1 0.4430
+[cnn_weight] epoch  2 loss 0.9337 val acc 0.9414 val F1 0.6183
+[cnn_weight] epoch  3 loss 0.6969 val acc 0.8998 val F1 0.4130
+[cnn_weight] epoch  4 loss 0.5810 val acc 0.9588 val F1 0.6732
+[cnn_weight] epoch  5 loss 0.4600 val acc 0.5909 val F1 0.5343
+[cnn_weight] epoch  6 loss 0.4101 val acc 0.9651 val F1 0.8057
+[cnn_weight] epoch  7 loss 0.3546 val acc 0.9201 val F1 0.7164
+[cnn_weight] epoch  8 loss 0.3107 val acc 0.9340 val F1 0.7084
+[cnn_weight] epoch  9 loss 0.2846 val acc 0.8557 val F1 0.7097
+[cnn_weight] epoch 10 loss 0.2565 val acc 0.9632 val F1 0.7912
+[cnn_weight] epoch 11 loss 0.2233 val acc 0.9074 val F1 0.7449
+[cnn_weight] epoch 12 loss 0.1946 val acc 0.9675 val F1 0.8194
+[cnn_weight] epoch 13 loss 0.1716 val acc 0.9716 val F1 0.8385
+[cnn_weight] epoch 14 loss 0.1563 val acc 0.9656 val F1 0.8402
+[cnn_weight] epoch 15 loss 0.1508 val acc 0.9669 val F1 0.8335
+[cnn_weight] best epoch 14  test {"accuracy": 0.9643, "macro_precision": 0.8045, "macro_recall": 0.8769, "macro_f1": 0.8379, "miss_rate": 0.0408, "overkill_rate": 0.022} train 250s
+[cnn_full] epoch  1 loss 1.4361 val acc 0.9182 val F1 0.4607
+[cnn_full] epoch  2 loss 0.9533 val acc 0.9440 val F1 0.5405
+[cnn_full] epoch  3 loss 0.7375 val acc 0.8499 val F1 0.5484
+[cnn_full] epoch  4 loss 0.6135 val acc 0.9518 val F1 0.7013
+[cnn_full] epoch  5 loss 0.5059 val acc 0.9209 val F1 0.6187
+[cnn_full] epoch  6 loss 0.4499 val acc 0.1312 val F1 0.3802
+[cnn_full] epoch  7 loss 0.4040 val acc 0.8831 val F1 0.6968
+[cnn_full] epoch  8 loss 0.3697 val acc 0.9551 val F1 0.7898
+[cnn_full] epoch  9 loss 0.3479 val acc 0.8919 val F1 0.6504
+[cnn_full] epoch 10 loss 0.3221 val acc 0.9677 val F1 0.8008
+[cnn_full] epoch 11 loss 0.3083 val acc 0.9223 val F1 0.7701
+[cnn_full] epoch 12 loss 0.2914 val acc 0.9565 val F1 0.8160
+[cnn_full] epoch 13 loss 0.2789 val acc 0.9639 val F1 0.8311
+[cnn_full] epoch 14 loss 0.2678 val acc 0.9653 val F1 0.8360
+[cnn_full] epoch 15 loss 0.2610 val acc 0.9647 val F1 0.8386
+[cnn_full] best epoch 15  test {"accuracy": 0.9612, "macro_precision": 0.7859, "macro_recall": 0.8955, "macro_f1": 0.8342, "miss_rate": 0.0379, "overkill_rate": 0.0267} train 251s
+[cnn_focal] epoch  1 loss 0.9753 val acc 0.9242 val F1 0.5134
+[cnn_focal] epoch  2 loss 0.5730 val acc 0.9203 val F1 0.4835
+[cnn_focal] epoch  3 loss 0.4198 val acc 0.9129 val F1 0.6803
+[cnn_focal] epoch  4 loss 0.3304 val acc 0.9277 val F1 0.6886
+[cnn_focal] epoch  5 loss 0.2624 val acc 0.8485 val F1 0.5253
+[cnn_focal] epoch  6 loss 0.2328 val acc 0.6707 val F1 0.5230
+[cnn_focal] epoch  7 loss 0.2048 val acc 0.9221 val F1 0.7391
+[cnn_focal] epoch  8 loss 0.1823 val acc 0.9499 val F1 0.7648
+[cnn_focal] epoch  9 loss 0.1738 val acc 0.9195 val F1 0.7261
+[cnn_focal] epoch 10 loss 0.1567 val acc 0.9628 val F1 0.7901
+[cnn_focal] epoch 11 loss 0.1499 val acc 0.9141 val F1 0.7636
+[cnn_focal] epoch 12 loss 0.1397 val acc 0.9635 val F1 0.8308
+[cnn_focal] epoch 13 loss 0.1328 val acc 0.9638 val F1 0.8270
+[cnn_focal] epoch 14 loss 0.1264 val acc 0.9645 val F1 0.8300
+[cnn_focal] epoch 15 loss 0.1230 val acc 0.9634 val F1 0.8330
+[cnn_focal] best epoch 15  test {"accuracy": 0.9594, "macro_precision": 0.7905, "macro_recall": 0.888, "macro_f1": 0.8339, "miss_rate": 0.0369, "overkill_rate": 0.0281} train 254s
+[cnn_30ep] epoch  1 loss 1.4699 val acc 0.9198 val F1 0.4647
+[cnn_30ep] epoch  2 loss 1.0583 val acc 0.9205 val F1 0.5274
+[cnn_30ep] epoch  3 loss 0.8663 val acc 0.9414 val F1 0.6241
+[cnn_30ep] epoch  4 loss 0.7295 val acc 0.9353 val F1 0.6244
+[cnn_30ep] epoch  5 loss 0.6183 val acc 0.9384 val F1 0.6747
+[cnn_30ep] epoch  6 loss 0.5421 val acc 0.8782 val F1 0.5686
+[cnn_30ep] epoch  7 loss 0.4799 val acc 0.8590 val F1 0.6125
+[cnn_30ep] epoch  8 loss 0.4305 val acc 0.6318 val F1 0.4654
+[cnn_30ep] epoch  9 loss 0.3956 val acc 0.8559 val F1 0.6647
+[cnn_30ep] epoch 10 loss 0.3682 val acc 0.9639 val F1 0.7966
+[cnn_30ep] epoch 11 loss 0.3587 val acc 0.8543 val F1 0.6815
+[cnn_30ep] epoch 12 loss 0.3378 val acc 0.9682 val F1 0.7919
+[cnn_30ep] epoch 13 loss 0.3318 val acc 0.9567 val F1 0.7661
+[cnn_30ep] epoch 14 loss 0.3167 val acc 0.9421 val F1 0.7878
+[cnn_30ep] epoch 15 loss 0.2982 val acc 0.9503 val F1 0.7827
+[cnn_30ep] epoch 16 loss 0.3054 val acc 0.9349 val F1 0.7762
+[cnn_30ep] epoch 17 loss 0.2842 val acc 0.9625 val F1 0.8261
+[cnn_30ep] epoch 18 loss 0.2806 val acc 0.9709 val F1 0.8254
+[cnn_30ep] epoch 19 loss 0.2614 val acc 0.9694 val F1 0.8234
+[cnn_30ep] epoch 20 loss 0.2564 val acc 0.9581 val F1 0.8346
+[cnn_30ep] epoch 21 loss 0.2522 val acc 0.9544 val F1 0.8204
+[cnn_30ep] epoch 22 loss 0.2425 val acc 0.9497 val F1 0.8129
+[cnn_30ep] epoch 23 loss 0.2382 val acc 0.9594 val F1 0.8313
+[cnn_30ep] epoch 24 loss 0.2293 val acc 0.9627 val F1 0.8305
+[cnn_30ep] epoch 25 loss 0.2239 val acc 0.9711 val F1 0.8426
+[cnn_30ep] epoch 26 loss 0.2173 val acc 0.9706 val F1 0.8579
+[cnn_30ep] epoch 27 loss 0.2148 val acc 0.9677 val F1 0.8335
+[cnn_30ep] epoch 28 loss 0.2097 val acc 0.9681 val F1 0.8509
+[cnn_30ep] epoch 29 loss 0.2078 val acc 0.9672 val F1 0.8421
+[cnn_30ep] epoch 30 loss 0.2072 val acc 0.9682 val F1 0.8460
+[cnn_30ep] best epoch 26  test {"accuracy": 0.9675, "macro_precision": 0.8211, "macro_recall": 0.892, "macro_f1": 0.8529, "miss_rate": 0.0408, "overkill_rate": 0.0202} train 505s
+ALL DONE C:\Users\USER\Desktop\wafer_gpu\results\experiments.json

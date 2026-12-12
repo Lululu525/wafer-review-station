@@ -92,3 +92,18 @@ python tools/make_demo_pkl.py --n 20000 --out data/LSWMD_demo.pkl   # 產生模�
 python tools/build_notebook.py                                       # 改完 notebook 內容後重建 .ipynb
 WAFER_DATA=data/LSWMD_demo.pkl WAFER_EPOCHS=5 python tools/run_notebook_as_script.py 01_train_wm811k.ipynb
 ```
+
+## 補充實驗（tools/experiments.py，結果在 results/）
+同一組 lot 切分、測試集只評估一次：
+
+| 模型／設定 | Accuracy | Macro-F1 | 漏判率 | 每 2,000 片錯判成本 |
+|---|---|---|---|---|
+| Random Forest（16×16 特徵） | 94.5% | 0.684 | 33.5% | NT$2,987,082 |
+| 基礎 CNN | 96.9% | 0.821 | 11.3% | NT$1,172,700 |
+| ＋none 抽樣 | 97.2% | 0.855 | 7.1% | NT$807,734 |
+| ＋類別加權 | 96.4% | 0.838 | 4.1% | NT$605,220 |
+| ＋資料增強（正式模型） | 96.1% | 0.834 | 3.8% | NT$588,266 |
+| 正式做法＋Focal Loss | 95.9% | 0.834 | 3.7% | NT$596,394 |
+| 正式做法，訓練 30 輪 | 96.8% | 0.853 | 4.1% | NT$571,777 |
+
+- 工作站新增「📤 上傳檢測」：上傳晶圓圖 CSV／TXT／NPY，用 ONNX 模型（artifacts/wafer_cnn.onnx）現場推論，附 Grad-CAM 熱力圖（tools/gradcam.py）與分流建議，可匯出 CSV。示範檔在 samples/。
