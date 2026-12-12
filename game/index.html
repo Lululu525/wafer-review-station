@@ -139,6 +139,11 @@ body.tired .stage canvas{filter:blur(1px)}body.exhausted .stage canvas{filter:bl
 .mi-s{min-height:44px;font-size:15px;background:transparent;border-color:transparent;color:#93a9b2}
 .hm-step{font-size:15px;font-weight:700;color:#93a9b2;letter-spacing:.08em}
 .hm input{width:100%;max-width:380px;font:inherit;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #2c414b;background:rgba(10,19,24,.85);color:#e6eff2;min-height:46px}
+.rolec em.rec{font-style:normal;font-size:11px;font-weight:700;color:#06231a;background:#ffc94a;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.mentor{margin-top:10px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,#a8327a 12%,var(--surface2));border-left:4px solid #a8327a;font-size:14.5px;line-height:1.6}.mentor b{display:block;font-size:12.5px;color:#a8327a;margin-bottom:2px}
+.lesson{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}.lsn{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;line-height:1.6}
+.exg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}.exg figure{margin:0;display:grid;gap:4px;font-size:13px;color:var(--muted)}.exg canvas{width:100%;aspect-ratio:1;background:#0f1d26;border-radius:10px}.exg b{color:var(--ink);font-size:15px}
+@media(max-width:820px){.lesson{grid-template-columns:1fr}.exg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hm-rec{font-size:13px;color:#7d939c;min-height:1em}
 .hm-ver{position:absolute;right:20px;bottom:14px;z-index:1;font:600 12px "Chakra Petch",monospace;color:#4f6670}
 @media(max-height:760px) and (min-width:821px){.hm{gap:14px}.hm h1{font-size:60px}}
@@ -284,6 +289,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
     <div class="roles" id="roles" hidden>
       <p class="hm-step">選一個位子</p>
       <input id="pname" maxlength="12" autocomplete="off" placeholder="你的名字（可以不填）" aria-label="你的名字">
+      <button class="rolec" type="button" data-role="train"><i style="background:#7a5cc7">新</i><div><b>新人訓練 <em class="rec">建議先玩</em></b><span>第一天報到，學姊帶你學會看圖</span></div></button>
       <button class="rolec" type="button" data-role="review"><i style="background:#0f7a63">夜</i><div><b>複判工程師</b><span>夜班 22:00–06:00</span></div></button>
       <button class="rolec" type="button" data-role="day"><i style="background:#d99a1e">日</i><div><b>複判工程師</b><span>白班 08:00–20:00</span></div></button>
       <button class="rolec" type="button" data-role="qa"><i style="background:#c75a1a">品</i><div><b>品保工程師</b><span>on-call 01:40</span></div></button>
@@ -824,8 +830,58 @@ const BEATS_DAY=BEATS_REVIEW.map(b=>({...b}));
   const dw=f("dawn","early"),dl=dw.lines;dw.lines=()=>{const x=dl();x[0]=["early","晚安！白班還好嗎？"];return x};
   const en=f("dawn",undefined);const last=BEATS_DAY[BEATS_DAY.length-1];last.lines=()=>[["sys","你走出廠房，天已經黑了。晶圓還在一片一片過站，換夜班看著。"]]})();
 
+/* ---------- 新人訓練：不會沒關係，有人教 ---------- */
+const SEGS_TRAIN={
+  arrive:{name:"第一天報到",sub:"早上九點，你換上無塵衣，第一天上班。",img:"room",t:9*60,scene(){}},
+  lesson:{name:"上課",sub:"九點半，學姊帶你到複判工作站。",t:9*60+30,scene(){}},
+  quiz:{name:"小考",sub:"十點半，學姊說要考考你。",t:10*60+30,scene(){}},
+  practice:{name:"實際上手",sub:"十一點，第一次自己判真的晶圓，學姊在旁邊看。",t:11*60,scene(){}},
+  done:{name:"結訓",sub:"中午十二點。",img:"food",t:12*60,scene(){}}};
+const TALK_TRAIN={senior:()=>[["senior","不會的地方隨時問我。"]],lead:()=>[["lead","新人啊？先跟佩珊學，學好再上線。"]],fse:()=>[["fse","我是設備的阿哲。機台的事找我，晶圓圖的事找佩珊。"]],
+  etch:()=>[["sys","DRY-07 蝕刻機台。今天你只要知道：機台出狀況時，晶圓圖常常會先看出端倪。"]],board:()=>[["sys","良率看板：每一根柱子是一批晶圓的缺陷比例。"]],station:()=>[["sys","複判工作站。學姊會在這裡教你。"]]};
+function trainEx(){if(!trainEx.c){const ex={};for(const l of DATA.lots)for(const w of l.w){if(!ex[w.y]&&w.pred===w.y&&w.conf>.95)ex[w.y]=w}trainEx.c=ex}return trainEx.c}
+function miniLesson(done){const ex=trainEx();let pg=0;const lw=ex[4]||ex[1];
+  const pages=[
+    ()=>["晶圓圖是什麼",`<div class="lesson"><div class="stage" style="max-width:420px"><canvas id="lsn" width="512" height="512"></canvas></div><div><div class="mentor"><b>佩珊學姊：</b>先不要緊張，晶圓圖其實很好懂。</div>
+      <ul class="lsn"><li>一個圓就是一片晶圓，上面每一個小格子是一顆晶片（die）。</li><li><b style="color:#3d6b78">灰藍色</b>：測試通過的好晶片。</li><li><b style="color:#e0703e">橘紅色</b>：測試沒過的壞晶片。</li><li>我們要判斷的，是<b>壞掉的格子排成什麼形狀</b>。形狀會告訴工程師是哪一段製程出了問題。</li></ul></div></div>`,()=>draw($("#lsn"),lw)],
+    ()=>["八種缺陷圖樣",`<div class="mentor"><b>佩珊學姊：</b>常見的就這八種，加上「沒有缺陷」一共九類。先記形狀就好，名字慢慢就熟了。</div><div class="exg">${[1,2,3,4,5,6,7,8].map(k=>`<figure><canvas width="160" height="160" data-e="${k}"></canvas><b>${C[k]}</b><span>${ZH[C[k]]}・${DESC[C[k]]}</span></figure>`).join("")}</div>`,()=>document.querySelectorAll("[data-e]").forEach(cv=>{const w=ex[+cv.dataset.e];if(w)draw(cv,w)})],
+    ()=>["AI 會先幫你看",`<div class="lesson"><div class="stage" style="max-width:420px"><canvas id="lsn" width="512" height="512"></canvas></div><div><div class="mentor"><b>佩珊學姊：</b>我們有 AI 先看過每一片。你要學的是什麼時候相信它、什麼時候不要。</div>
+      <ul class="lsn"><li>AI 會給一個<b>信心</b>：它對答案有幾成把握。</li><li>信心高於<b>門檻</b>（例如 0.90）就自動放行；低於門檻才會送到你這裡。</li><li><b>熱力圖</b>的紅色，是 AI 判斷時最在意的位置。打開來對照看，就知道它是不是看對地方。</li><li>最重要的一句：<b>漏判最貴</b>。有缺陷卻被當成沒問題，會流到下一站。拿不準就攔下來。</li></ul>
+      <button class="btn" type="button" id="lcam">切換熱力圖</button></div></div>`,()=>{let on=true;draw($("#lsn"),lw,on);$("#lcam").onclick=()=>{on=!on;draw($("#lsn"),lw,on)}}]];
+  const render=()=>{const [t,h,after]=pages[pg]();panel(`上課：${t}`,`${pg+1}／${pages.length}`,h+`<div style="display:flex;justify-content:space-between;margin-top:16px"><button class="btn" type="button" id="lprev" ${pg?"":"disabled"}>上一頁</button><button class="btn btn-p" type="button" id="lnext">${pg<pages.length-1?"下一頁":"我懂了"}</button></div>`);
+    after();$("#lprev").onclick=()=>{pg--;render()};$("#lnext").onclick=()=>{if(pg<pages.length-1){pg++;render()}else{hidePanel();done()}};$("#lnext").focus()};
+  render()}
+function trainQuiz(){if(ST.d.quizQ)return ST.d.quizQ;const ex=trainEx(),all=DATA.lots.flatMap(l=>l.w);
+  const low=all.find(w=>w.conf<.75&&w.pred!==6&&w.pred!==w.y&&w.y!==0)||all.find(w=>w.conf<.75);
+  const miss=all.find(w=>w.pred===0&&w.y!==0)||ex[4];
+  const qs=[{w:ex[4].id,q:"這片是哪一種缺陷？",o:[4,3,1],a:4,why:"壞掉的 die 沿著最外圈繞了一整圈，這是 Edge-Ring（邊緣環）。只有一段邊緣壞才是 Edge-Loc。"},
+    {w:ex[1].id,q:"這片呢？",o:[5,1,2],a:1,why:"壞掉的集中在正中間一團，是 Center（中心）。如果在裡面但不在中間，才是 Loc。"},
+    {w:low.id,q:`AI 說這片是 ${C[low.pred]}，信心 ${(low.conf*100).toFixed(0)}%。門檻是 0.90，這片要怎麼處理？`,o:["auto","human"],a:"human",why:"信心低於門檻，代表 AI 沒把握，要送人工複判。這就是你的工作。"},
+    {w:miss.id,q:"AI 判成 none（沒有缺陷），但你看到壞掉的格子排成一個形狀。你會？",o:["stop","go"],a:"stop",why:"漏判最貴。有疑問就攔下來重判，多看一次的成本，遠低於讓問題流到下一站。"}];
+  ST.d.quizQ=qs;save();return qs}
+function miniQuiz(done){const qs=trainQuiz();ST.d.qz=ST.d.qz||{i:0,first:0,tries:0};const Z=ST.d.qz;let tried=false;
+  const lab=o=>typeof o==="number"?`${C[o]}（${ZH[C[o]]}）`:{auto:"直接放行",human:"送人工複判",stop:"攔下來重判",go:"AI 說沒問題，放行"}[o];
+  const render=()=>{if(Z.i>=qs.length){hidePanel();done();return}const q=qs[Z.i],w=wById[q.w];tried=false;
+    panel("學姊的小考",`第 ${Z.i+1}／${qs.length} 題`,`<div class="rv"><div><div class="stage"><canvas id="qz" width="512" height="512"></canvas></div></div><div><p class="lead" style="font-size:20px;font-weight:700">${esc(q.q)}</p><div class="choice" id="qopts">${q.o.map(o=>`<button class="btn" type="button" data-o="${o}">${esc(lab(o))}</button>`).join("")}</div><div id="qfb" style="margin-top:12px"></div></div></div>`);
+    draw($("#qz"),w);$("#pB").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const v=isNaN(+b.dataset.o)?b.dataset.o:+b.dataset.o,ok=v===q.a;Z.tries++;
+      if(ok){if(!tried)Z.first++;sfx("ok");$("#qopts").querySelectorAll("button").forEach(x=>x.disabled=true);$("#qfb").innerHTML=`<div class="verdict ok">✔ 答對了</div><div class="mentor"><b>佩珊學姊：</b>${esc(q.why)}</div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-p" type="button" id="qn">下一題</button></div>`;$("#qn").onclick=()=>{Z.i++;save();render()};$("#qn").focus()}
+      else{tried=true;sfx("no");b.disabled=true;$("#qfb").innerHTML=`<div class="mentor"><b>佩珊學姊：</b>不對喔，沒關係。${esc(q.why.split("。")[0])}。再選一次看看。</div>`}save()})};
+  render()}
+function miniPractice(done){if(!ST.d.rev.tp){const all=shuffle(mixLots().flatMap(l=>l.w).filter(w=>w.pred!==6&&w.conf>.45&&w.conf<.95));const pickN=[];const seen=new Set();
+    for(const w of all){if(pickN.length>=5)break;if(!seen.has(w.y)||pickN.length>=3){pickN.push(w.id);seen.add(w.y)}}
+    miniReview(done,"tp",{ids:pickN,auto:[],nc:true})}else miniReview(done,"tp")}
+const BEATS_TRAIN=[
+  {seg:"arrive",to:"senior",guide:"去找帶你的學姊佩珊",real:"很多公司的新人會由資深同事一對一帶（在職訓練，OJT）：先看、再做，做的時候旁邊有人看。",lines:()=>[["senior","你就是新來的？我是佩珊，這兩週負責帶你。"],["me","學姊好……我其實晶圓圖都看不懂。"],["senior","沒關係，大家第一天都看不懂。我們先上課，再小考，最後讓你自己判幾片真的。"]]},
+  {seg:"lesson",to:"station",guide:"跟學姊到複判工作站上課",lines:()=>[["senior","坐這裡。我們從最基本的開始。"]],mini:miniLesson,post:()=>[["senior","有記住多少算多少，圖鑑隨時可以打開來看。"]]},
+  {seg:"quiz",to:"senior",guide:"找學姊做小考",lines:()=>[["senior","來，考你四題。答錯沒關係，我會講給你聽。"]],mini:miniQuiz,post:()=>{const Z=ST.d.qz;return [["senior",Z.first>=3?`${Z.first} 題一次就答對，很有天分喔。`:`一次答對 ${Z.first} 題。沒關係，錯過的才記得住。`]]}},
+  {seg:"practice",to:"station",guide:"自己複判 5 片（學姊在旁邊看）",real:"新人上線前通常要先通過練習或考核，而且一開始的判斷會有資深人員再確認一次。",lines:()=>[["senior","現在換你自己判。這些都是 AI 沒把握的真晶圓。"],["senior","看不出來就按「問學姊」，我會提示你，但不會直接講答案。"]],mini:miniPractice,
+   post:()=>{const R=ST.d.rev.tp,ok=R.ans.filter(a=>a.ok).length;return [["senior",`五片判對 ${ok} 片${ok>=4?"，可以上線了！":ok>=3?"，不錯，再多練幾次就穩了。":"。不要灰心，我第一天也是這樣。"}`],["senior","記住：AI 有把握的不一定對，你有疑問就攔下來。"]]}},
+  {seg:"done",to:"lead",guide:"去跟王組長報到",lines:()=>[["lead","佩珊說你上課很認真。下禮拜開始排你上班，先從白班開始。"],["me","好！我會加油。"]]},
+  {seg:"done",end:true,lines:()=>[["sys","第一天結束了。你的工作證上，多了一張「複判上線」的貼紙。"]]}];
+
 /* ---------- 角色表 ---------- */
 const ROLES={
+  train:{name:"新人訓練",segs:SEGS_TRAIN,talk:TALK_TRAIN,beats:BEATS_TRAIN,tau:.9,day:1,train:1,npc:["帶你的學姊・佩珊",0xa8327a,0x4a2c1d,true]},
   review:{name:"複判工程師",segs:SEGS_REVIEW,talk:TALK_REVIEW,beats:BEATS_REVIEW,tau:null,reviewLike:1},
   day:{name:"複判工程師（白班）",segs:SEGS_DAY,talk:TALK_REVIEW,beats:BEATS_DAY,tau:null,reviewLike:1,day:1},
   qa:{name:"品保工程師",sta:70,segs:SEGS_QA,talk:TALK_QA,beats:BEATS_QA,tau:.9,npc:["夜班組長・阿凱",0xc75a1a,0x2b2b2b,false]},
@@ -834,9 +890,13 @@ const ROLES={
 function rushLine(){const r=ST.d.rushRes||{},k=Object.keys(r);const h=`這一班你從 ${hhmm(ST.d.start)} 上到 ${hhmm(ST.clock)}，一共 ${hrs(workMin())}；喝了 ${ST.d.cups||0} 杯咖啡，體力最低掉到 ${Math.round(ST.d.staMin==null?100:ST.d.staMin)}%。`;
   if(!k.length)return h+"今晚沒有被催貨的倒數。";return h+k.map(x=>r[x]==="ok"?"被催貨的那件事，你在倒數結束前完成了。":"被催貨的那件事沒趕上倒數，對方又打來催了一次。").join("")}
 function finishRole(){const RD=ROLES[ST.role],money=net(),spent=ST.d.ded||0,name=ST.name||"值班工程師",revs=allRev(),acc=revs.length?revs.filter(r=>r.ok).length/revs.length:null;
-  const ratio=gross()?money/gross():1;const rank=money<=0?`被主管約談的${RD.name}`:ratio>=.85?`可靠的${RD.name}`:ratio>=.5?`還在學的${RD.name}`:`辛苦的${RD.name}`;
+  const ratio=gross()?money/gross():1;const rank=ST.role==="train"?(((ST.d.rev.tp||{ans:[]}).ans.filter(a=>a.ok).length>=3)?"結訓・可以上線":"結訓・再練一次"):money<=0?`被主管約談的${RD.name}`:ratio>=.85?`可靠的${RD.name}`:ratio>=.5?`還在學的${RD.name}`:`辛苦的${RD.name}`;
   let stats,rep,w,cap;
-  if(ST.role==="qa"){const o=qaOutcome(ST.d.qa);stats=[["實領薪水",fmt(money)],["上班時數",hrs(workMin())],["判決",{all:"整批放行",hold:"整批擋下",pick:"挑片放行"}[ST.d.qa]],["親手確認",`${revs.length} 片`],["確認正確率",acc==null?"—":`${Math.round(acc*100)}%`],["跟著出貨的缺陷",`${o.bad} 片`],["拉掉的好片",`${o.goodPulled} 片`]];
+  if(ST.role==="train"){const Z=ST.d.qz||{first:0,tries:0},R=ST.d.rev.tp||{ans:[]},ok=R.ans.filter(a=>a.ok).length;
+    stats=[["實領薪水",fmt(money)],["上班時數",hrs(workMin())],["小考一次答對",`${Z.first}／4 題`],["練習判對",`${ok}／${R.ans.length} 片`],["問學姊",`${ST.d.asked||0} 次`],["結果",ok>=3?"可以上線":"再練一次"]];
+    rep=[`${hhmm(SEGS.arrive.t)}，第一天報到，由佩珊學姊帶你。`,"上課學了三件事：怎麼看晶圓圖、八種缺陷圖樣、什麼時候相信 AI。",`小考四題，一次答對 ${Z.first} 題。`,`最後自己複判 5 片 AI 沒把握的真晶圓，判對 ${ok} 片${ST.d.asked?`，中間問了學姊 ${ST.d.asked} 次`:"，一次都沒問"}。`,ok>=3?"王組長說下禮拜可以開始排班了。":"學姊說再多練一次就好。"];
+    w=trainEx()[4]||trainEx()[1];cap="新人訓練 · 結訓"}
+  else if(ST.role==="qa"){const o=qaOutcome(ST.d.qa);stats=[["實領薪水",fmt(money)],["上班時數",hrs(workMin())],["判決",{all:"整批放行",hold:"整批擋下",pick:"挑片放行"}[ST.d.qa]],["親手確認",`${revs.length} 片`],["確認正確率",acc==null?"—":`${Math.round(acc*100)}%`],["跟著出貨的缺陷",`${o.bad} 片`],["拉掉的好片",`${o.goodPulled} 片`]];
     rep=[`${hhmm(SEGS.call.t)}，夜班打來：${QA_LOT} 抽檢看到刮痕，六點半要出貨。`,`你沒有只看抽檢的 3 片，而是讓系統把 25 片的晶圓圖都跑一次，親手確認了 AI 沒把握的 ${revs.length} 片${acc==null?"":`，判對 ${Math.round(acc*100)}%`}。`,
       `最後你選擇「${{all:"整批放行",hold:"整批擋下",pick:"挑片放行"}[ST.d.qa]}」：${o.label}。`,`這批真正有缺陷的有 ${lotById(QA_LOT).w.filter(w=>w.y!==0).length} 片（都是刮痕）。`];
     w=lotById(QA_LOT).w.find(w=>w.y===8);cap=`${QA_LOT} · 品保判決：${{all:"放行",hold:"擋下",pick:"挑片"}[ST.d.qa]}`}
@@ -907,6 +967,17 @@ function prepEvent(){const L=shuffle(evLots())[0];const cnt={};L.w.forEach(w=>{i
   ST.d.evIds=shuffle(L.w.filter(w=>w.y===top).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==top).map(w=>w.id)).slice(0,2))}
 function used(){return new Set(Object.values(ST.d.rev).flatMap(r=>r.ids.concat(r.auto)).concat(ST.d.rushIds||[]))}
 function rushIds(){const u=used();return shuffle(mixLots().flatMap(l=>l.w).filter(w=>!u.has(w.id)&&(w.conf<ST.d.tau||w.pred===6))).slice(0,8).map(w=>w.id)}
+/* ---------- 問前輩：不會的時候有人教 ---------- */
+const HELP_HINT={0:"先看壞掉的格子有沒有排成形狀。零零散散、沒有規律的話，通常就是正常的良率損失。",1:"看晶圓的正中間：壞掉的 die 是不是擠成一團？",2:"中間是好的、外面一圈壞掉，像甜甜圈嗎？",3:"看邊緣：是不是只有某一段邊緣壞了一團，而不是整圈？",4:"看最外圈：壞掉的 die 是不是沿著邊緣繞了一整圈？",5:"壞掉的那一團在晶圓裡面，不在正中間，也沒有貼著邊。",6:"幾乎整片都是橘紅色的，這種要直接送人看。",7:"壞點分散在整片晶圓，數量比正常多很多，但沒有排成形狀。",8:"找找看有沒有一條細細長長、像被刮過的線。"};
+function mentorName(){const r=ROLES[ST.role];return r.train?"佩珊學姊：":r.mentor||"前輩（電話）："}
+function askLeft(){return ROLES[ST.role].train?99:3-(ST.d.asked||0)}
+function askLabel(){return ROLES[ST.role].train?"問學姊":`問前輩（剩 ${Math.max(0,askLeft())} 次）`}
+function askSenior(w){const t=$("#askTip");if(!t)return;if(askLeft()<=0){t.innerHTML=`<div class="mentor"><b>${esc(mentorName())}</b>我在忙別的，這片你先自己判斷看看，圖鑑可以參考。</div>`;return}
+  ST.d.asked=(ST.d.asked||0)+1;if(!ROLES[ST.role].train){ST.clock+=5;hud()}save();sfx("blip");
+  t.innerHTML=`<div class="mentor"><b>${esc(mentorName())}</b>${esc(HELP_HINT[w.y])}${w.conf<.9?` AI 這片只有 ${(w.conf*100).toFixed(0)}% 把握，不要只看它的第一名。`:""}</div>`;$("#askB").textContent=askLabel();if(askLeft()<=0&&!ROLES[ST.role].train)$("#askB").disabled=true}
+function mentorFeedback(w,k){if(k===w.y)return k!==w.pred?`很好！你沒有被 AI 帶著走。${DESC[C[w.y]]}`:`對，${ZH[C[w.y]]}（${C[w.y]}）。${DESC[C[w.y]]}`;
+  return `這片是 ${C[w.y]}（${ZH[C[w.y]]}）：${DESC[C[w.y]]}${w.y!==0&&k===0?"漏判是最貴的錯，有疑問就先攔下來。":""}`}
+
 function miniReview(done,key,opt){
   if(!ST.d.rev[key]&&opt){ST.d.rev[key]={ids:opt.ids,ans:[],auto:opt.auto||[],nc:!!opt.nc};save()}
   if(!ST.d.rev[key]){const n=key==="r1"?ST.d.q1:ST.d.q2,t=ST.d.tau,u=used(),ws=mixLots().flatMap(l=>l.w).filter(w=>!u.has(w.id));
@@ -921,10 +992,11 @@ function miniReview(done,key,opt){
       <div class="rv"><div><div class="stage"><canvas id="big" width="640" height="640"></canvas><span class="cap">${esc(w.id)}</span></div><div id="vd"></div></div>
       <div><div class="fine">送來的原因：${why}</div><div class="ai">${w.p.map(([k,p])=>`<div class="r"><span>${C[k]}</span><i><b style="width:${(p*100).toFixed(1)}%;${k===w.pred?"":"opacity:.45"}"></b></i><span class="mono">${(p*100).toFixed(0)}%</span></div>`).join("")}</div>
       <div class="cls">${C.map((c,k)=>`<button class="btn ${k===w.pred?"ai1":""}" type="button" data-k="${k}"><kbd>${k+1}</kbd>${c}</button>`).join("")}</div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-p" type="button" id="agree" style="flex:1">同意 AI：${C[w.pred]} <kbd>Enter</kbd></button><button class="btn" type="button" id="camB" aria-pressed="${camOn}">熱力圖${camOn?"：開":""} <kbd>H</kbd></button></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-p" type="button" id="agree" style="flex:1">同意 AI：${C[w.pred]} <kbd>Enter</kbd></button><button class="btn" type="button" id="camB" aria-pressed="${camOn}">熱力圖${camOn?"：開":""} <kbd>H</kbd></button><button class="btn" type="button" id="askB">${askLabel()}</button></div><div id="askTip"></div>
       <p class="fine" style="margin-top:10px">灰藍＝良品 die，橘紅＝不良 die。看不出是哪一種？上方「圖鑑」可以隨時打開，不會中斷複判。</p></div></div>`);
     draw($("#big"),w,camOn);stationShow(w,R.ids.length-i);locked=false;
     $("#pB").querySelectorAll(".cls .btn").forEach(b=>b.onclick=()=>pick(+b.dataset.k));$("#agree").onclick=()=>pick(w.pred);
+    $("#askB").onclick=()=>askSenior(w);
     $("#camB").onclick=()=>{camOn=!camOn;$("#camB").setAttribute("aria-pressed",camOn);$("#camB").innerHTML=`熱力圖${camOn?"：開":""} <kbd>H</kbd>`;draw($("#big"),w,camOn)};
     miniReview.key=e=>{if(locked){if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#nx")&&$("#nx").click()}return}
       if(e.key>="1"&&e.key<="9"){pick(+e.key-1)}else if(e.key==="Enter"){e.preventDefault();pick(w.pred)}else if(e.key==="h"||e.key==="H")$("#camB").click()};
@@ -933,6 +1005,7 @@ function miniReview(done,key,opt){
       if(ok){const seen=store.get("wn_seen",{});seen[C[w.y]]=(seen[C[w.y]]||0)+1;store.set("wn_seen",seen)}
       $("#pB").querySelectorAll(".cls .btn,#agree").forEach(b=>b.disabled=true);
       $("#vd").innerHTML=`<div class="verdict ${ok?"ok":"no"}">${ok?`✔ 判對了：${C[w.y]}`+(k!==w.pred?"。你推翻了 AI，而且推翻得對！":""):`✖ 標準答案是 ${C[w.y]}，你判成 ${C[k]}`+(w.y!==0&&k===0?"：漏判，問題流到下一站了。":"。")}</div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-p" type="button" id="nx">${i+1<R.ids.length?"下一片":"完成這一批"} <kbd>空白</kbd></button></div>`;
+      if(ROLES[ST.role].train)$("#vd .verdict").insertAdjacentHTML("afterend",`<div class="mentor"><b>${esc(mentorName())}</b>${esc(mentorFeedback(w,k))}</div>`);
       $("#nx").onclick=()=>{i++;render()};$("#nx").focus({preventScroll:true});$("#vd").scrollIntoView({block:"nearest"})}
   };
   render();
