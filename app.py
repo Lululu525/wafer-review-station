@@ -313,7 +313,10 @@ def load_onnx():
     p = os.path.join(ART_DIR, "wafer_cnn.onnx")
     if not os.path.exists(p):
         return None, None
-    import onnxruntime as ort
+    try:
+        import onnxruntime as ort
+    except ImportError:
+        return None, None
     return ort.InferenceSession(p, providers=["CPUExecutionProvider"]), np.load(os.path.join(ART_DIR, "cam_weights.npy"))
 
 
@@ -370,7 +373,7 @@ with tabs[5]:
     st.subheader("📤 上傳晶圓圖，AI 現場判斷")
     sess, _ = load_onnx()
     if sess is None:
-        st.warning("找不到 artifacts/wafer_cnn.onnx，無法現場推論。")
+        st.warning("無法現場推論：找不到 artifacts/wafer_cnn.onnx，或沒有安裝 onnxruntime（pip install onnxruntime）。")
     else:
         st.caption("支援 CSV／TXT／NPY：由 0（晶圓外）、1（良品 die）、2（不良 die）組成的矩陣，大小不限，可一次上傳多片。"
                    "分流規則沿用側邊欄的門檻 τ 和「一律人工確認」類別。")

@@ -7,10 +7,10 @@ if not exist ".venv\Scripts\python.exe" (
   echo [First run] Creating environment...
   "%PY%" -m venv --system-site-packages .venv
 )
-".venv\Scripts\python.exe" -c "import streamlit, plotly" 2>nul
+".venv\Scripts\python.exe" -c "import streamlit, plotly, onnxruntime" 2>nul
 if errorlevel 1 (
-  echo [Setup] Installing streamlit and plotly. Needs internet, about 1-3 minutes...
-  ".venv\Scripts\python.exe" -m pip install --progress-bar off streamlit plotly pillow > setup_log.txt 2>&1
+  echo [Setup] Installing streamlit, plotly and onnxruntime. Needs internet, about 1-3 minutes...
+  ".venv\Scripts\python.exe" -m pip install --progress-bar off streamlit plotly pillow onnxruntime > setup_log.txt 2>&1
 )
 set STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 echo Starting... the browser will open http://localhost:8501 in a few seconds.
