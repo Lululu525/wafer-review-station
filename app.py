@@ -421,7 +421,8 @@ with tabs[5]:
                 with st.container(border=True):
                     c1, c2, c3 = st.columns([1, 1, 1.6])
                     c1.image(wafer_rgb(m), caption=f"{name}（原圖 {m.shape[0]}×{m.shape[1]}）")
-                    c2.image(cam_rgb(x64, cam), caption="Grad-CAM：模型判斷時注意的位置（越紅越重要）")
+                    c2.image(cam_rgb(x64, cam), caption="Grad-CAM：模型判斷時注意的位置（越紅越重要）" if pred != NONE
+                             else "判為 none：沒有特定缺陷位置，熱力圖僅供參考")
                     with c3:
                         (st.success if decision == "自動放行" else st.warning)(f"**{decision}**　{why}")
                         st.metric("AI 判定", pred, f"信心 {conf:.1%}", delta_color="off")
