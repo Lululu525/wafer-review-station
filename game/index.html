@@ -27,7 +27,7 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 
 .hud{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:color-mix(in srgb,var(--surface) 94%,transparent);border-bottom:1px solid var(--line)}
 .hud .clk{font-size:24px;font-weight:700;line-height:1}.hud .note{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hud .meters{margin-left:auto;display:flex;gap:6px;flex:none}
+.hud .meters{display:flex;gap:6px;flex:none}
 .guide{position:fixed;z-index:4;top:64px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(680px,calc(100% - 20px));padding:6px 6px 6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .guide .k{flex:none;font:600 11px "Chakra Petch",monospace;background:var(--led);color:#2a1d00;padding:2px 8px;border-radius:4px}
 .guide .t{font-size:14px;font-weight:500;line-height:1.35}
@@ -51,6 +51,11 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .dlg .txt.narr{color:var(--muted);font-style:italic}
 .dlg .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
 .term{border:0;background:none;padding:0;color:var(--brand);text-decoration:underline dotted;text-underline-offset:3px;font-weight:700;cursor:help;font-style:normal}
+.dlg .acts{align-items:center}.dlg .cnt{margin-right:auto;font-size:12px;color:var(--muted)}
+.real{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,var(--surface2));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));font-size:13.5px;line-height:1.6}.real b{display:block;font-size:12px;color:var(--brand);margin-bottom:2px}
+.rbar{display:flex;gap:4px;margin:10px 0 4px}.rbar i{flex:1;height:5px;border-radius:3px;background:#2c414b}.rbar i.on{background:var(--led)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px "Chakra Petch","Noto Sans TC",monospace;color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:3px 8px;background:color-mix(in srgb,var(--bad) 10%,transparent)}.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bad);animation:pl 1s infinite}
+@media(max-width:560px){.chip{display:none!important}}
 .choice{display:grid;gap:8px;margin-top:10px}.choice .btn{text-align:left}
 .tip{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:200px;width:min(520px,calc(100% - 24px));background:var(--surface);border:2px solid var(--brand);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .tip b{display:block;margin-bottom:2px}
@@ -65,6 +70,12 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .ring .r1{font:600 12px "Chakra Petch",monospace;color:var(--led);letter-spacing:.08em}
 .ring h3{font-size:18px;margin:4px 0 2px}.ring p{color:#b3c4cb;font-size:14px}
 .ring .btn{margin-top:10px;width:100%;background:#3fd0a8;border-color:#3fd0a8;color:#06231a}
+.money{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin-left:auto;padding:0 6px}.money b{font:700 20px "Chakra Petch","Noto Sans TC",monospace}.money span{font-size:11px;color:var(--muted)}.money.low b{color:var(--bad)}.money.hit{animation:hit .5s ease}
+@keyframes hit{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fly{position:fixed;z-index:20;pointer-events:none;font:800 22px "Chakra Petch","Noto Sans TC",sans-serif;padding:6px 12px;border-radius:10px;color:#fff;background:var(--bad);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:fly 1.9s ease forwards;white-space:nowrap}
+.fly.plus{background:var(--ok)}.fly small{display:block;font:600 12px "Noto Sans TC",sans-serif;opacity:.9}
+@keyframes fly{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+.ledger{display:grid;gap:4px;margin-top:10px;font-size:14px}.ledger div{display:grid;grid-template-columns:4em 1fr auto;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}.ledger b{font-family:"Chakra Petch",monospace}.ledger .neg{color:var(--bad)}.ledger .pos{color:var(--ok)}
 .toast{position:fixed;z-index:7;top:116px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px}
 
 .panel{position:fixed;z-index:7;inset:66px 10px 10px;margin:0 auto;max-width:1100px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
@@ -138,6 +149,8 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
 
 <header class="hud" id="hud" hidden>
   <div><div class="clk mono" id="clk">22:00</div><div class="note" id="note"></div></div>
+  <span class="chip" id="chip" hidden>DRY-07 停機</span>
+  <div class="money" id="money" title="這一班的良率獎金：錯判就會扣錢"><b id="mny">NT$200,000</b><span>良率獎金</span></div>
   <div class="meters"><button class="btn btn-g snd" type="button" aria-pressed="true">聲音：開</button><button class="btn btn-g" id="codexHud" type="button">圖鑑</button><button class="btn btn-g" id="homeHud" type="button">主頁</button></div>
 </header>
 <div class="guide" id="guide" role="status" hidden><span class="k">下一步</span><span class="t" id="gT"></span><button class="btn btn-p" id="gGo" type="button">帶我去</button></div>
@@ -163,23 +176,23 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
     <text x="440" y="200" id="boardMsg" class="lbl" style="font-size:13px;fill:#93a9b2">所有 lot 正常</text>
     <rect class="hl" x="414" y="34" width="372" height="182" rx="14"/>
   </g>
-  <g class="hot" id="h-etch" tabindex="0" role="button" aria-label="蝕刻機台 ETCH-03">
+  <g class="hot" id="h-etch" tabindex="0" role="button" aria-label="蝕刻機台 DRY-07">
     <rect x="860" y="70" width="170" height="250" rx="10" fill="#c9d4d9" stroke="#8aa0aa" stroke-width="3"/>
     <rect x="880" y="100" width="130" height="70" rx="6" fill="#0d1b22"/>
-    <text x="890" y="128" class="mono" style="font-size:14px;fill:#58c483">ETCH-03</text>
+    <text x="890" y="128" class="mono" style="font-size:14px;fill:#58c483">DRY-07</text>
     <text x="890" y="152" class="mono" style="font-size:13px;fill:#58c483" id="etchScr">RUN</text>
     <rect x="880" y="190" width="130" height="110" rx="6" fill="#aebcc3"/>
     <rect x="1040" y="60" width="16" height="110" rx="4" fill="#333"/>
     <circle cx="1048" cy="78" r="8" id="towR" fill="#5a1a14"/><circle cx="1048" cy="100" r="8" fill="#5a4a14"/><circle cx="1048" cy="122" r="8" id="towG" fill="#58c483"/>
-    <text x="880" y="344" class="lbl">ETCH-03 蝕刻機台</text>
+    <text x="880" y="344" class="lbl">DRY-07 蝕刻機台</text>
     <rect class="hl" x="852" y="52" width="214" height="302" rx="14"/>
   </g>
-  <g class="hot" id="h-lead" tabindex="0" role="button" aria-label="值班主管陳哥">
+  <g class="hot" id="h-lead" tabindex="0" role="button" aria-label="值班主管王組長">
     <rect x="80" y="330" width="230" height="90" rx="8" fill="#5b4636"/>
     <rect x="100" y="290" width="90" height="56" rx="6" fill="#0d1b22" stroke="#3b5866" stroke-width="2"/>
     <circle cx="250" cy="300" r="26" fill="#f1c9a5"/><path d="M224 298a26 26 0 0 1 52 0v-8a26 22 0 0 0-52 0z" fill="#2b2b2b"/>
     <rect x="222" y="326" width="56" height="70" rx="18" fill="#3a6ea5"/>
-    <text x="96" y="446" class="lbl">值班主管・陳哥</text>
+    <text x="96" y="446" class="lbl">值班主管・王組長</text>
     <rect class="hl" x="72" y="262" width="246" height="196" rx="14"/>
   </g>
   <g class="hot" id="h-station" tabindex="0" role="button" aria-label="複判工作站">
@@ -195,7 +208,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
   <g class="hot" id="h-senior" tabindex="0" role="button" aria-label="交班的人">
     <circle cx="390" cy="360" r="24" fill="#f3d2b5"/><path id="seniorHair" d="M364 360a26 28 0 0 1 52 0v24a8 8 0 0 0-6-10v-14a20 18 0 0 0-40 0v14a8 8 0 0 0-6 10z" fill="#4a2c1d"/>
     <rect x="362" y="384" width="56" height="78" rx="18" fill="#a8327a" id="seniorCloth"/>
-    <text x="336" y="490" class="lbl" id="seniorLbl">交班學姊・雅婷</text>
+    <text x="336" y="490" class="lbl" id="seniorLbl">交班學姊・佩珊</text>
     <rect class="hl" x="330" y="326" width="120" height="176" rx="14"/>
   </g>
   <g class="hot" id="h-fse" tabindex="0" role="button" aria-label="設備工程師阿哲">
@@ -226,7 +239,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
 </section>
 
 <section class="home" id="home">
-  <div class="art"><canvas id="homeCv"></canvas><div class="led">FAB-NIGHT · ETCH-03 · ON-CALL ▸ 你</div></div>
+  <div class="art"><canvas id="homeCv"></canvas><div class="led">NIGHT SHIFT · REVIEW QUEUE · 你是今晚的最後一關</div></div>
   <div class="board">
     <h1>夜班複判<br><span style="font-size:.42em;font-weight:500;color:#93a9b2">晶圓不睡覺，AI 也會不確定</span></h1>
     <p class="sub">晚上十點，你接下複判工程師的夜班。AI 先看過每一片晶圓，把沒把握的交給你；機台會出狀況、電話會響。天亮前你要決定：哪些可以放行，哪些問題不能流到下一站。</p>
@@ -256,6 +269,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
       <div class="tl" id="eTl"></div>
       <h3 style="margin-top:22px;font-size:18px">同一批晶圓，三種做法的錯判成本</h3><div class="bars" id="eCmp"></div>
       <h3 style="margin-top:22px;font-size:18px" id="eMissH"></h3><div class="miss" id="eMiss"></div>
+      <h3 style="margin-top:22px;font-size:18px" id="eLedH">扣款明細</h3><div class="ledger" id="eLed"></div>
       <h3 style="margin-top:22px;font-size:18px">結案報告</h3><div class="report" id="eRep"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-p" id="eAgain" type="button">再上一天班</button><button class="btn" id="eCopy" type="button">複製結算</button><button class="btn" id="eCodex" type="button">圖鑑</button><button class="btn" id="eHome" type="button">主頁</button></div>
       <p class="fine" id="eMsg" style="margin-top:8px"></p>
@@ -272,14 +286,14 @@ const DESC={"none":"沒有明顯圖樣，零星壞點屬於正常良率損失。
 const HINT={"none":"不需追查","Center":"薄膜沉積／CMP 的中心區均勻性","Donut":"沉積或熱製程的環狀不均","Edge-Ring":"蝕刻、清洗等邊緣相關製程","Edge-Loc":"夾具、搬運時的邊緣接觸","Loc":"局部污染或微粒","Random":"環境潔淨度、微粒","Scratch":"晶圓搬運或 CMP 刮傷","Near-full":"製程或測試機台整體異常"};
 const COST={miss:30000,wrong:8000,false:2000,labor:2.5};
 const CAST={me:{name:"你",tag:"ME",color:"#0f7a63"},sys:{name:"",tag:"",color:"#93a9b2"},
-  senior:{name:"雅婷",role:"交班學姊",tag:"PREV",color:"#a8327a",about:"小夜班的複判工程師，交班時會把今晚要注意的事一次講完。口頭禪是「漏判最貴」。",ini:"婷"},
-  lead:{name:"陳哥",role:"值班主管",tag:"LEAD",color:"#3a6ea5",about:"夜班的值班主管。良率看板一跳警示，第一個打給他，他第一個打給你。",ini:"陳"},
+  senior:{name:"佩珊",role:"交班學姊",tag:"PREV",color:"#a8327a",about:"小夜班的複判工程師，交班時會把今晚要注意的事一次講完。口頭禪是「漏判最貴」。",ini:"婷"},
+  lead:{name:"王組長",role:"值班主管",tag:"LEAD",color:"#3a6ea5",about:"夜班的值班主管。良率看板一跳警示，第一個打給他，他第一個打給你。",ini:"陳"},
   fse:{name:"阿哲",role:"設備工程師",tag:"EQ",color:"#2f7d6d",about:"負責蝕刻區的設備工程師，半夜被叫來修機台是日常。",ini:"哲"},
   mfg:{name:"小美",role:"製造部（電話）",tag:"MFG",color:"#c75a1a",about:"製造部的值班人員，最在意出貨時間。只出現在電話裡。",ini:"美"},
   early:{name:"小林",role:"早班複判工程師",tag:"NEXT",color:"#7a5cc7",about:"早班的複判工程師，六點準時出現，手上一定有一杯咖啡。",ini:"林"}};
-const PLACES={senior:{go:"去找雅婷",xy:[392,322]},early:{go:"去找小林",xy:[392,322]},lead:{go:"去主管座位",xy:[250,262]},station:{go:"回複判工作站",xy:[540,290]},
-  board:{go:"去看良率看板",xy:[600,30]},etch:{go:"去 ETCH-03",xy:[945,60]},fse:{go:"去找阿哲",xy:[960,384]},coffee:{go:"去咖啡機",xy:[1120,392]}};
-const GLOSS=[["晶圓圖","一片晶圓測試完後畫出的格子圖，每一格是一顆 die，標出好壞。"],["die","晶圓上切出來的一顆一顆晶片。"],["lot","一批晶圓，通常 25 片一起跑製程。"],["複判","AI 判完之後，再由人確認一次。"],["信心","AI 對自己答案的把握程度，0%～100%。本專題用溫度校正，讓這個數字比較可信。"],["門檻","AI 信心高於這個值就直接放行，低於就送人工。"],["漏判","有缺陷的晶圓被判成 none 放行，問題會流到下一站，最貴。"],["誤報","沒問題的晶圓被判成有缺陷，多花人力檢查，比較便宜。"],["熱力圖","Grad-CAM：顯示 AI 判斷時最在意晶圓的哪個位置。"],["良率看板","依 lot 統計缺陷圖樣，發現異常就跳警示的螢幕。"],["Edge-Ring","沿晶圓邊緣一整圈不良的圖樣。"],["Near-full","幾乎整片失效的圖樣，一律要人看。"],["ETCH","蝕刻：用電漿把不要的材料去掉的製程。"],["CMP","化學機械研磨：把晶圓表面磨平的製程。"],["腔體","機台裡真正處理晶圓的密閉空間，一台機台常有好幾個。"]];
+const PLACES={senior:{go:"去找佩珊",xy:[392,322]},early:{go:"去找小林",xy:[392,322]},lead:{go:"去主管座位",xy:[250,262]},station:{go:"回複判工作站",xy:[540,290]},
+  board:{go:"去看良率看板",xy:[600,30]},etch:{go:"去 DRY-07",xy:[945,60]},fse:{go:"去找阿哲",xy:[960,384]},coffee:{go:"去咖啡機",xy:[1120,392]}};
+const GLOSS=[["晶圓圖","一片晶圓測試完後畫出的格子圖，每一格是一顆 die，標出好壞。"],["die","晶圓上切出來的一顆一顆晶片。"],["lot","一批晶圓，通常 25 片一起跑製程。"],["複判","AI 判完之後，再由人確認一次。"],["信心","AI 對自己答案的把握程度，0%～100%。本專題用溫度校正，讓這個數字比較可信。"],["門檻","AI 信心高於這個值就直接放行，低於就送人工。"],["漏判","有缺陷的晶圓被判成 none 放行，問題會流到下一站，最貴。"],["誤報","沒問題的晶圓被判成有缺陷，多花人力檢查，比較便宜。"],["熱力圖","Grad-CAM：顯示 AI 判斷時最在意晶圓的哪個位置。"],["良率看板","依 lot 統計缺陷圖樣，發現異常就跳警示的螢幕。"],["Edge-Ring","沿晶圓邊緣一整圈不良的圖樣。"],["Near-full","幾乎整片失效的圖樣，一律要人看。"],["蝕刻","用電漿或化學藥液，把晶圓上不要的材料去掉的製程。"],["CMP","化學機械研磨：把晶圓表面磨平的製程。"],["腔體","機台裡真正處理晶圓的密閉空間，一台機台常有好幾個。"]];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let DATA=null,ST=null,busy=false,camOn=false;const wById={};
@@ -306,24 +320,38 @@ const lotsOf=k=>DATA.lots.filter(l=>l.kind===k);
 
 /* ---------- 介面小工具 ---------- */
 function hhmm(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
-function hud(){$("#clk").textContent=hhmm(ST.clock);$("#note").textContent=ST.seg?SEGS[ST.seg].name+(ST.d.tau?`・門檻 τ ${ST.d.tau.toFixed(2)}`:""):""}
+const START_MONEY=200000;const fmt=n=>(n<0?"-":"")+"NT$"+Math.abs(Math.round(n)).toLocaleString();
+function moneyUI(){const m=ST.d.money;$("#mny").textContent=fmt(m);$("#money").classList.toggle("low",m<START_MONEY*.3)}
+function charge(amt,label,anchor,delay){if(!amt)return;ST.d.money+=amt;ST.d.ledger.push([ST.clock,label,amt]);save();if(delay){setTimeout(()=>flyMoney(amt,label,anchor),delay);return}flyMoney(amt,label,anchor)}
+function flyMoney(amt,label,anchor){if($("#hud").hidden)return;moneyUI();const mEl=$("#money");mEl.classList.remove("hit");void mEl.offsetWidth;if(amt<0)mEl.classList.add("hit");const f=document.createElement("div");f.className="fly"+(amt>0?" plus":"");f.innerHTML=`${amt>0?"+":""}${fmt(amt)}<small>${esc(label)}</small>`;let x=innerWidth/2,y=innerHeight*.42;if(anchor){const r=anchor.getBoundingClientRect();x=r.left+r.width/2;y=r.top+Math.min(r.height/2,120)}f.style.left=x+"px";f.style.top=(y-20+(charge.n=(charge.n||0)+1)%3*44)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}
+function hud(){moneyUI();$("#clk").textContent=hhmm(ST.clock);$("#note").textContent=ST.seg?SEGS[ST.seg].name+(ST.d.tau?`・門檻 τ ${ST.d.tau.toFixed(2)}`:""):""}
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
 function termify(t){let h=esc(t);for(const [k] of GLOSS){const re=new RegExp("(?<![A-Za-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z0-9])");if(re.test(h))h=h.replace(re,`<button class="term" type="button" data-t="${esc(k)}">${esc(k)}</button>`)}return h}
 document.addEventListener("click",e=>{const t=e.target.closest(".term");if(!t)return;e.stopPropagation();const g=GLOSS.find(x=>x[0]===t.dataset.t);if(!g)return;const tip=$("#tip");tip.innerHTML=`<b>${esc(g[0])}</b>${esc(g[1])}`;tip.hidden=false;clearTimeout(tip.h);tip.h=setTimeout(()=>tip.hidden=true,5000)},true);
 function say(lines,done,opts={}){
-  busy=true;let i=0;const d=$("#dlg");d.hidden=false;hideGuide();
-  const show=()=>{const [who,txt]=lines[i],c=CAST[who]||CAST.sys,last=i===lines.length-1;
-    d.innerHTML=(who==="sys"?"":`<div class="who"><i style="background:${c.color}">${c.tag}</i>${esc(who==="me"?(ST.name||"你"):c.name)}${c.role?`<span class="fine">・${esc(c.role)}</span>`:""}</div>`)+
-      `<div class="txt ${who==="sys"?"narr":""}">${termify(txt)}</div>`+
-      (last&&opts.choice?`<div class="choice">${opts.choice.map((ch,k)=>`<button class="btn" type="button" data-c="${k}">${esc(ch[0])}</button>`).join("")}</div>`:`<div class="acts"><button class="btn btn-p" type="button" id="dNext">${last?(opts.end||"好"):"繼續"} <kbd>空白</kbd></button></div>`);
-    if(last&&opts.choice){say.adv=null;d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{d.hidden=true;busy=false;sfx("blip");opts.choice[+b.dataset.c][1]()})}
+  busy=true;let i=0,typing=null;const d=$("#dlg");d.hidden=false;hideGuide();
+  const show=()=>{const [who,txt]=lines[i],c=CAST[who]||CAST.sys,last=i===lines.length-1,st=opts.status&&who!=="me"&&who!=="sys"?opts.status:c.role;
+    d.innerHTML=(who==="sys"?"":`<div class="who"><i style="background:${c.color}">${c.tag}</i>${esc(who==="me"?(ST.name||"你"):c.name)}${st?`<span class="fine">・${esc(st)}</span>`:""}</div>`)+
+      `<div class="txt ${who==="sys"?"narr":""}"></div>`+
+      (last&&opts.real?`<div class="real" hidden><b>真實世界怎麼做</b>${esc(opts.real)}</div>`:"")+
+      `<div class="acts"><span class="cnt mono">${i+1} / ${lines.length}</span>`+
+      (last&&opts.choice?`</div><div class="choice" hidden>${opts.choice.map((ch,k)=>`<button class="btn" type="button" data-c="${k}">${esc(ch[0])}</button>`).join("")}</div>`:`<button class="btn btn-p" type="button" id="dNext">${last?(opts.end||"好"):"繼續"} <kbd>空白</kbd></button></div>`);
+    const tx=d.querySelector(".txt"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let n=0;
+    const finish=()=>{clearInterval(typing);typing=null;tx.innerHTML=termify(txt);const r=d.querySelector(".real");if(r)r.hidden=false;const ch=d.querySelector(".choice");if(ch)ch.hidden=false};
+    clearInterval(typing);if(reduce||say.fast)finish();else typing=setInterval(()=>{n+=2;tx.textContent=txt.slice(0,n);if(n>=txt.length)finish()},28);
+    say.skip=()=>{if(typing){finish();return true}return false};
+    if(last&&opts.choice){say.adv=()=>{say.skip()};d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{d.hidden=true;busy=false;say.adv=null;sfx("blip");opts.choice[+b.dataset.c][1]()})}
     else{say.adv=adv;$("#dNext").onclick=adv;$("#dNext").focus({preventScroll:true})}
+    d.onclick=e=>{if(e.target.closest("button"))return;say.skip()||(!(last&&opts.choice)&&adv())};
   };
-  const adv=()=>{sfx("blip");if(i<lines.length-1){i++;show()}else{d.hidden=true;busy=false;say.adv=null;done&&done()}};
+  const adv=()=>{if(say.skip())return;sfx("blip");if(i<lines.length-1){i++;show()}else{d.hidden=true;d.onclick=null;busy=false;say.adv=null;done&&done()}};
   show();
 }
-function ring(title,sub,btn,cb){sfx("ring");const r=$("#ring");r.innerHTML=`<div class="r1">☎ INCOMING · ${hhmm(ST.clock)}</div><h3>${esc(title)}</h3><p>${esc(sub)}</p><button class="btn" type="button" id="rBtn">${esc(btn)}</button>`;r.hidden=false;hideGuide();busy=true;
-  clearInterval(ring.iv);ring.iv=setInterval(()=>sfx("ring"),1600);$("#rBtn").focus();$("#rBtn").onclick=()=>{clearInterval(ring.iv);r.hidden=true;busy=false;cb()}}
+function ring(title,sub,btn,cb){sfx("ring");const r=$("#ring");let k=1;const N=8;
+  const draw=()=>{r.innerHTML=`<div class="r1">☎ ${k>N?"MISSED":"INCOMING"} · ${hhmm(ST.clock)}</div><h3>${esc(title)}</h3><p>${k>N?"未接來電。對方一定還在等，快回撥。":esc(sub)}</p><div class="rbar">${Array.from({length:N},(_,j)=>`<i class="${j<Math.min(k,N)?"on":""}"></i>`).join("")}</div><p class="fine" style="color:#93a9b2">${k>N?"響了 8 聲都沒接":`響了第 ${k} 聲`}</p><button class="btn" type="button" id="rBtn">${k>N?"回撥":esc(btn)}</button>`;
+    $("#rBtn").onclick=()=>{clearInterval(ring.iv);r.hidden=true;busy=false;const missed=k>N;if(missed){ST.d.missed=(ST.d.missed||0)+1;charge(-1000,"電話沒接，產線多等了幾分鐘")}cb(missed)};$("#rBtn").focus({preventScroll:true})};
+  r.hidden=false;hideGuide();busy=true;draw();
+  clearInterval(ring.iv);ring.iv=setInterval(()=>{k++;if(k<=N)sfx("ring");draw();if(k>N)clearInterval(ring.iv)},1600)}
 function panel(title,sub,html){$("#pT").textContent=title;$("#pSub").textContent=sub||"";$("#pB").innerHTML=html;$("#panel").hidden=false;hideGuide();busy=true}
 function hidePanel(){$("#panel").hidden=true;busy=false}
 function sysBox(t,p,acts){$("#sysT").textContent=t;$("#sysP").textContent=p;$("#sysA").innerHTML=acts.map((a,k)=>`<button class="btn ${k===0?"btn-p":""}" type="button" data-k="${k}">${esc(a[0])}</button>`).join("");$("#sys").hidden=false;
@@ -347,57 +375,61 @@ function reach(id){
 function boardShow(alert,lot){const hs=[30,40,36,34,44,38,33,41];if(alert)hs[3]=96;
   $("#boardBars").innerHTML=hs.map((h,i)=>`<rect x="${445+i*40}" y="${182-h}" width="26" height="${h}" rx="3" fill="${alert&&i===3?"#f0796d":"#3fd0a8"}" ${alert&&i===3?'class="pulse"':""}/>`).join("");
   $("#boardMsg").textContent=alert?`⚠ ${lot} 缺陷比例異常`:"所有 lot 正常";$("#boardMsg").style.fill=alert?"#f0796d":"#93a9b2"}
-function etchState(down){$("#towR").setAttribute("fill",down?"#ff4a3a":"#5a1a14");$("#towG").setAttribute("fill",down?"#1a3a24":"#58c483");$("#towR").classList.toggle("pulse",!!down);
-  $("#etchScr").textContent=down?"CH-A DOWN":"RUN";$("#etchScr").style.fill=down?"#ff4a3a":"#58c483"}
+function etchState(down){$("#chip").hidden=!down;$("#towR").setAttribute("fill",down?"#ff4a3a":"#5a1a14");$("#towG").setAttribute("fill",down?"#1a3a24":"#58c483");$("#towR").classList.toggle("pulse",!!down);
+  $("#etchScr").textContent=down?"CH-2 FAULT":"RUN";$("#etchScr").style.fill=down?"#ff4a3a":"#58c483"}
 function stationShow(w,q){$("#stQ").textContent=q==null?"0":q;const g=$("#stWafer");g.innerHTML="";if(!w)return;
   const cv=document.createElement("canvas");cv.width=64;cv.height=64;draw(cv,w);g.innerHTML=`<image href="${cv.toDataURL()}" x="496" y="304" width="88" height="88"/>`}
-function personAs(early){$("#seniorLbl").textContent=early?"早班・小林":"交班學姊・雅婷";$("#seniorCloth").setAttribute("fill",early?"#7a5cc7":"#a8327a");$("#seniorHair").setAttribute("fill",early?"#1d1d1d":"#4a2c1d");$("#h-senior").setAttribute("aria-label",early?"早班小林":"交班學姊雅婷")}
+function personAs(early){$("#seniorLbl").textContent=early?"早班・小林":"交班學姊・佩珊";$("#seniorCloth").setAttribute("fill",early?"#7a5cc7":"#a8327a");$("#seniorHair").setAttribute("fill",early?"#1d1d1d":"#4a2c1d");$("#h-senior").setAttribute("aria-label",early?"早班小林":"交班學姊佩珊")}
 
 /* ---------- 故事：一天的幾個時刻（seg）與一件一件的事（beat） ---------- */
 const SEGS={
-  hand:{name:"交班",sub:"小夜班的雅婷還在等你。",t:22*60,scene(){stationShow(null,0)}},
+  hand:{name:"交班",sub:"小夜班的佩珊還在等你。",t:22*60,scene(){stationShow(null,0)}},
   lot1:{name:"第一批晶圓",sub:"十一點過後，晶圓開始一批一批過站。",t:23*60+10,scene(){stationShow(null,ST.d.q1)}},
   call:{name:"製造部來電",sub:"出貨的人總是比晶圓更急。",t:(24+1)*60+20,scene(){}},
-  alarm:{name:"機台警示",sub:"凌晨兩點四十七分，ETCH-03 的紅燈亮了。",t:(24+2)*60+47,scene(){etchState(true);boardShow(true,ST.d.evLot)}},
+  alarm:{name:"機台警示",sub:"凌晨三點十二分，DRY-07 的紅燈亮了。",t:(24+3)*60+12,scene(){etchState(true);boardShow(true,ST.d.evLot)}},
   lot2:{name:"天亮前的最後一批",sub:"機台修好了，晶圓又開始流動。",t:(24+4)*60+30,scene(){stationShow(null,ST.d.q2)}},
   dawn:{name:"交班",sub:"六點，早班的小林來了。",t:(24+6)*60,scene(){personAs(true);stationShow(null,0)}}
 };
 const TALK={
-  coffee:()=>{if(ST.d.coffee)return [["sys","你已經喝過一杯了。再喝下去，天亮時手會抖。"]];ST.d.coffee=1;save();return [["sys","你按下咖啡機。機器嗡嗡響了二十秒，給你一杯不太燙的美式。"],["me","好，可以撐到天亮。"]]},
-  senior:()=>ST.seg==="hand"?null:[["sys","雅婷已經下班了，桌上留了一張便利貼：「漏判最貴」。"]],
+  coffee:()=>{if(ST.d.coffee)return [["sys","你已經喝過一杯了。再喝下去，天亮時手會抖。"]];ST.d.coffee=1;charge(-35,"一杯美式（自己付）");return [["sys","你投了 35 元，按下咖啡機。機器嗡嗡響了二十秒，給你一杯不太燙的美式。"],["me","好，可以撐到天亮。"]]},
+  senior:()=>ST.seg==="hand"?null:[["sys","佩珊已經下班了，桌上留了一張便利貼：「漏判最貴」。"]],
   early:()=>[["early","我先放一下東西，你準備好就跟我交班。"]],
   lead:()=>[["lead","我在盯良率看板。有狀況我會叫你，你先把手上的晶圓顧好。"]],
-  fse:()=>[["fse",ST.seg==="lot2"||ST.seg==="dawn"?"A 腔體換了新零件，現在很乖。":"ETCH-03 目前很乖。希望整晚都這樣。"]],
-  etch:()=>[["sys",ST.seg==="alarm"?"ETCH-03 的紅燈一閃一閃，螢幕上寫著 CH-A DOWN。這是阿哲的工作。":"ETCH-03 蝕刻機台。螢幕上滾著製程參數，綠燈是好事。"]],
+  fse:()=>[["fse",ST.seg==="lot2"||ST.seg==="dawn"?"2 號腔體換了新零件，現在很乖。":"DRY-07 目前很乖。希望整晚都這樣。"]],
+  etch:()=>[["sys",ST.seg==="alarm"?"DRY-07 的紅燈一閃一閃，螢幕上寫著 CH-2 FAULT。這是阿哲的工作。":"DRY-07 蝕刻機台。螢幕上滾著製程參數，綠燈是好事。"]],
   board:()=>[["sys","良率看板上，每一根柱子是一個 lot 的缺陷比例。"+(ST.seg==="alarm"?"":"現在都在範圍內。")]],
   station:()=>[["sys","複判工作站。佇列是空的，等下一批晶圓過站。"]]
 };
 const BEATS=[
-  {seg:"hand",to:"senior",guide:"跟交班學姊雅婷打招呼",lines:()=>[["senior","你來了！我交班完就要走，先講重點。"],["senior","晶圓測完之後，AI 會先看每一張晶圓圖。它很有把握的，就直接放行。"],["senior","沒把握的，或是它覺得像 Near-full 的，會送到你的複判工作站。那就是你今晚的工作。"],["me","所以 AI 放行的我都不用管？"],["senior","理論上。但放行的標準，也就是門檻，是值班的人自己設的。設太低，AI 會把不該放的放掉；設太高，你會被晶圓淹沒。"],["senior","記住一件事：漏判最貴。有缺陷的晶圓被當成好的放走，問題會流到下一站。"]]},
-  {seg:"hand",to:"station",guide:"到複判工作站設定今晚的門檻",lines:()=>[["sys","你坐下，打開複判系統。第一個畫面就是門檻設定。"]],mini:miniTau,
-   post:()=>[["senior",ST.d.tau>=.95?"保守派，很好。今晚會比較忙，但睡得比較安心。我先走了。":ST.d.tau<=.85?"這麼放手？那就要相信 AI 囉。我先走了，祝你平安。":"中間值，很穩。我先走了，有事打給陳哥。"]],after(){if(W())$("#h-senior").style.opacity=.25}},
-  {seg:"lot1",to:"station",guide:"複判第一批晶圓",lines:()=>[["sys",`第一批晶圓過站。AI 放行了大部分，把 ${ST.d.q1} 片沒把握的送到你面前。`],["sys","看清楚不良 die 的分布，再決定它是哪一種圖樣。拿不定主意，就打開 AI 的熱力圖。"]],mini:d=>miniReview(d,"r1"),post:()=>reviewPost("r1")},
-  {seg:"call",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg","你好，我製造部小美。有一批急件早上八點要出貨，複判可以快一點嗎？"],["mfg","我是想說……AI 判的不是都很準嗎？這批能不能先全部讓 AI 放行？"]],
+  {seg:"hand",to:"senior",real:"晶圓廠全年 24 小時運轉，工程師多半輪班。交班時會用交接紀錄把還沒結案的事交給下一班，口頭講完也要寫下來。",guide:"跟交班學姊佩珊打招呼",lines:()=>[["senior","你來了！我交班完就要走，先講重點。"],["senior","晶圓測完之後，AI 會先看每一張晶圓圖。它很有把握的，就直接放行。"],["senior","沒把握的，或是它覺得像 Near-full 的，會送到你的複判工作站。那就是你今晚的工作。"],["me","所以 AI 放行的我都不用管？"],["senior","理論上。但放行的標準，也就是門檻，是值班的人自己設的。設太低，AI 會把不該放的放掉；設太高，你會被晶圓淹沒。"],["senior","記住一件事：漏判最貴。有缺陷的晶圓被當成好的放走，問題會流到下一站。"],["senior","對了，這一班有 NT$200,000 的良率獎金。漏判一片扣 30,000、類別判錯扣 8,000、沒問題卻判成有缺陷扣 2,000。AI 自己放行的出錯，也算在這一班頭上。"],["me","……我會小心。"]]},
+  {seg:"hand",to:"station",real:"自動缺陷分類系統常會設一個信心門檻：有把握的直接過，沒把握的交給人看。門檻要在「漏掉問題的風險」和「人力」之間取捨，資料變了也要重新校正。",guide:"到複判工作站設定今晚的門檻",lines:()=>[["sys","你坐下，打開複判系統。第一個畫面就是門檻設定。"]],mini:miniTau,
+   post:()=>[["senior",ST.d.tau>=.95?"保守派，很好。今晚會比較忙，但睡得比較安心。我先走了。":ST.d.tau<=.85?"這麼放手？那就要相信 AI 囉。我先走了，祝你平安。":"中間值，很穩。我先走了，有事打給王組長。"]],after(){if(W())$("#h-senior").style.opacity=.25}},
+  {seg:"lot1",to:"station",real:"晶圓圖來自晶圓針測：每顆 die 通電測一次，好壞畫成一張圖。不良 die 排成的形狀，常常能指出是哪一段製程或哪台機台出了問題。",guide:"複判第一批晶圓",lines:()=>[["sys",`第一批晶圓過站。AI 放行了大部分，把 ${ST.d.q1} 片沒把握的送到你面前。`],["sys","看清楚不良 die 的分布，再決定它是哪一種圖樣。拿不定主意，就打開 AI 的熱力圖。"]],mini:d=>miniReview(d,"r1"),post:()=>reviewPost("r1")},
+  {seg:"call",real:"急件會被優先安排，但品質關卡通常不能因為趕貨就跳過。真的要例外放行，一般要有權責主管簽核、留下紀錄，出事才查得到。",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg","你好，我製造部小美。有一批急件早上八點要出貨，複判可以快一點嗎？"],["mfg","我是想說……AI 判的不是都很準嗎？這批能不能先全部讓 AI 放行？"]],
    mini(done){say([["me","（全部讓 AI 放行，就等於把這批的門檻降到 0……）"]],null,{choice:[["照規則：AI 沒把握的還是要我看，我會加快",()=>{ST.d.rush="rule";done()}],["這批例外，全部讓 AI 放行",()=>{ST.d.rush="all";done()}]]})},
    post:()=>ST.d.rush==="rule"?[["mfg","好吧……那拜託快一點！"],["sys","你在交接紀錄上寫下：急件照常複判。"]]:[["mfg","太好了，謝謝你！"],["sys","你在系統上把這批的門檻暫時改成 0。急件裡 AI 沒把握的晶圓，沒有人看就放行了。"]],
    after(){if(ST.d.rush==="all")ST.d.rushIds=rushIds()}},
-  {seg:"alarm",to:"board",guide:"良率看板跳警示了，過去看看",lines:()=>[["sys",`良率看板上，${ST.d.evLot} 的柱子變成紅色，一閃一閃。`],["sys","你調出這個 lot 的晶圓圖。"]],mini:miniBoard,post:()=>[["sys",`你把判斷記下來：主要圖樣 ${ST.d.evPat}，建議先查「${HINT[ST.d.evPick]}」。`]]},
-  {seg:"alarm",ring:["值班主管・陳哥","來電","接聽"],lines:()=>[["lead","看板我也看到了。你覺得是哪一段製程？"],["me",`這批大多是 ${ST.d.evPat}，我覺得先查「${HINT[ST.d.evPick]}」。`],
-     ST.d.evOk?["lead","跟我想的一樣。ETCH-03 剛好也報警，我叫阿哲過去，你去跟他對一下。"]:["lead",`嗯……${ST.d.evPat} 通常先看「${HINT[ST.d.evPat]}」。ETCH-03 剛好也報警，我叫阿哲過去了，你去跟他對一下。`]]},
-  {seg:"alarm",to:"fse",guide:"到 ETCH-03 旁邊找設備工程師阿哲",lines:()=>[["fse","你就是複判的？ETCH-03 的 A 腔體剛剛報警停了。"],["fse",ST.d.evPat==="Edge-Ring"||ST.d.evPat==="Edge-Loc"?"晶圓邊緣出問題，跟這台的邊緣蝕刻很有關係。我先換零件，再跑測試片。":"你們看到的圖樣不一定是這台造成的，但它剛好在同一段時間出狀況。我先修，測試片跑完再告訴你。"],["me","好，有結果再麻煩告訴我。"],["fse","半小時。去喝杯咖啡吧。"]],
+  {seg:"alarm",to:"board",real:"良率工程師會用統計管制圖盯著每一批，跳出異常時先找共通點：是不是同一台機台、同一個腔體、同一段時間。",guide:"良率看板跳警示了，過去看看",lines:()=>[["sys",`良率看板上，${ST.d.evLot} 的柱子變成紅色，一閃一閃。`],["sys","你調出這個 lot 的晶圓圖。"]],mini:miniBoard,post:()=>[["sys",`你把判斷記下來：主要圖樣 ${ST.d.evPat}，建議先查「${HINT[ST.d.evPick]}」。`]]},
+  {seg:"alarm",ring:["值班主管・王組長","來電","接聽"],lines:()=>[["lead","看板我也看到了。你覺得是哪一段製程？"],["me",`這批大多是 ${ST.d.evPat}，我覺得先查「${HINT[ST.d.evPick]}」。`],
+     ST.d.evOk?["lead","跟我想的一樣。DRY-07 剛好也報警，我叫阿哲過去，你去跟他對一下。"]:["lead",`嗯……${ST.d.evPat} 通常先看「${HINT[ST.d.evPat]}」。DRY-07 剛好也報警，我叫阿哲過去了，你去跟他對一下。`]]},
+  {seg:"alarm",to:"fse",real:"機台故障後，設備工程師會先查警報紀錄、找出原因，修好後先跑測試用的晶圓確認沒問題，才放回生產線。",guide:"到 DRY-07 旁邊找設備工程師阿哲",lines:()=>[["fse","你就是複判的？DRY-07 的 2 號腔體剛剛報警停了。"],["fse",ST.d.evPat==="Edge-Ring"||ST.d.evPat==="Edge-Loc"?"晶圓邊緣出問題，跟這台的邊緣蝕刻很有關係。我先換零件，再跑測試片。":"你們看到的圖樣不一定是這台造成的，但它剛好在同一段時間出狀況。我先修，測試片跑完再告訴你。"],["me","好，有結果再麻煩告訴我。"],["fse","半小時。去喝杯咖啡吧。"]],
    after(){etchState(false);boardShow(false);if(!ST.d.coffee)setTimeout(()=>toast("咖啡機在右邊，有空可以去一下。"),400)}},
-  {seg:"lot2",to:"station",guide:"複判天亮前的最後一批",lines:()=>[["fse","（訊息）ETCH-03 修好了，測試片正常。"],["sys",`最後一批晶圓過站。這次有 ${ST.d.q2} 片要你看，其中可能有整片失效的。`]],mini:d=>miniReview(d,"r2"),post:()=>reviewPost("r2")},
-  {seg:"dawn",to:"early",guide:"把班交給早班的小林",lines:()=>{const r=allRev(),acc=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):100;
-    return [["early","早！夜班還好嗎？"],["me",`看了 ${r.length} 片，判對 ${acc}%。ETCH-03 半夜停過一次，已經修好。`],
-      ST.d.rush==="all"?["me","還有，製造部的急件我讓 AI 全部放行了……之後再看看結果。"]:["me","製造部的急件照常複判，八點應該趕得上。"],["early","收到。你快回去睡吧。"]]}},
+  {seg:"lot2",to:"station",real:"幾乎整片都壞的晶圓，通常代表製程或測試本身出了大問題，所以這類圖樣不論 AI 多有把握，都會送人確認。",guide:"複判天亮前的最後一批",lines:()=>[["fse","（訊息）DRY-07 修好了，測試片正常。"],["sys",`最後一批晶圓過站。這次有 ${ST.d.q2} 片要你看，其中可能有整片失效的。`]],mini:d=>miniReview(d,"r2"),post:()=>reviewPost("r2")},
+  {seg:"dawn",to:"early",real:"交班時把異常機台、待追的批號講清楚，下一班才不會重新踩一次同樣的坑。",guide:"把班交給早班的小林",lines:()=>{const r=allRev(),acc=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):100;
+    return [["early","早！夜班還好嗎？"],["me",`看了 ${r.length} 片，判對 ${acc}%。DRY-07 半夜停過一次，已經修好。`],
+      ...(ST.d.rush==="all"?rushReveal():[["me","製造部的急件照常複判，八點應該趕得上。"]]),["early","收到。你快回去睡吧。"]]}},
   {seg:"dawn",end:true,lines:()=>[["sys","你走出廠房，天剛亮。晶圓還在一片一片過站，換別人看著。"]]}
 ];
 const W=()=>!$("#room").hidden;
+function rushReveal(){const ws=(ST.d.rushIds||[]).map(id=>wById[id]),bad=ws.filter(w=>w.pred!==w.y),amt=bad.reduce((s,w)=>s+errCost(w,w.pred),0);
+  if(!ST.d.chg.rush){ST.d.chg.rush=1;if(amt)charge(-amt,`急件被退回 ${bad.length} 片`,null,400)}
+  return [["me","還有，製造部的急件我讓 AI 全部放行了。"],bad.length?["early",`啊，這個我剛看到：下游站說急件裡有 ${bad.length} 片有問題，被退回來了。這筆會算在夜班。`]:["early","急件我剛看過，下游沒有回報問題。這次運氣好。"]]}
 function curBeat(){return ST&&BEATS[ST.bi]}
 function save(){if(ST)store.set("wn_save",{bi:ST.bi,clock:ST.clock,d:ST.d,name:ST.name})}
 function startGame(fresh){
   const sv=fresh?null:store.get("wn_save",null);
-  ST=sv?{...sv,seg:null}:{bi:0,seg:null,clock:22*60,d:{rev:{}},name:$("#pname").value.trim().slice(0,12)};
+  if(sv&&sv.d.money==null){sv.d.money=START_MONEY;sv.d.ledger=[];sv.d.chg={}}
+  ST=sv?{...sv,seg:null}:{bi:0,seg:null,clock:22*60,d:{rev:{},money:START_MONEY,ledger:[],chg:{}},name:$("#pname").value.trim().slice(0,12)};
   store.set("wn_name",$("#pname").value.trim());
   $("#home").hidden=true;$("#end").hidden=true;$("#hud").hidden=false;$("#room").hidden=false;sndUI();
   boardShow(false);etchState(false);personAs(false);$("#h-senior").style.opacity=1;stationShow(null,0);nextBeat();
@@ -410,13 +442,14 @@ function nextBeat(){
     hud();save();titleCard(S,()=>go(B));return}
   go(B);
 }
-function go(B){hud();if(B.ring){ring(B.ring[0],B.ring[1],B.ring[2],()=>runBeat(B));return}if(B.end){runBeat(B);return}showGuide()}
+function go(B){hud();if(B.ring){ring(B.ring[0],B.ring[1],B.ring[2],m=>{ST.ringMissed=m;runBeat(B)});return}if(B.end){runBeat(B);return}showGuide()}
 function titleCard(S,cb){const t=$("#tcard");t.innerHTML=`<div><div class="time">${hhmm(S.t)}</div><h2>${esc(S.name)}</h2><p>${esc(S.sub)}</p><p class="fine" style="margin-top:18px;color:#7d939c">點一下繼續</p></div>`;t.hidden=false;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");sfx("card");busy=true;hideGuide();
   let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(titleCard.h);t.hidden=true;busy=false;t.onclick=null;cb()};t.onclick=fin;titleCard.fin=fin;titleCard.h=setTimeout(fin,2300)}
 function runBeat(B){
   const after=()=>{B.after&&B.after();ST.clock+=B.mini?25:6;ST.bi++;save();if(B.end){finish();return}nextBeat()};
-  const doMini=()=>{if(B.mini)B.mini(()=>{save();const p=B.post?B.post():null;p?say(p,after):after()});else after()};
-  const l=B.lines?B.lines():null;l?say(l,doMini,B.end?{end:"下班"}:{}):doMini();
+  const ro=B.mini?{}:{real:B.real},po={real:B.real};if(B.ring)ro.status=po.status="電話中";
+  const doMini=()=>{if(B.mini)B.mini(()=>{save();const p=B.post?B.post():null;p?say(p,after,po):after()});else after()};
+  const l=B.lines?B.lines():null;l?say(B.ring&&ST.ringMissed?[["me","（回撥）不好意思，剛剛沒接到。"]].concat(l):l,doMini,B.end?{end:"下班"}:ro):doMini();
 }
 
 /* ---------- 小遊戲 ---------- */
@@ -459,6 +492,7 @@ function miniReview(done,key){
     miniReview.key=e=>{if(locked){if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#nx")&&$("#nx").click()}return}
       if(e.key>="1"&&e.key<="9"){pick(+e.key-1)}else if(e.key==="Enter"){e.preventDefault();pick(w.pred)}else if(e.key==="h"||e.key==="H")$("#camB").click()};
     function pick(k){if(locked)return;locked=true;const ok=k===w.y;R.ans.push({k,ok});save();sfx(ok?"ok":"no");
+      if(!ok)charge(-errCost(w,k),w.y!==0&&k===0?"漏判":w.y===0?"誤報":"類別判錯",$("#big"));else if(k!==w.pred&&errCost(w,w.pred))toast(`推翻 AI 推翻得對：幫這一班省下 ${fmt(errCost(w,w.pred))}`);
       if(ok){const seen=store.get("wn_seen",{});seen[C[w.y]]=(seen[C[w.y]]||0)+1;store.set("wn_seen",seen)}
       $("#pB").querySelectorAll(".cls .btn,#agree").forEach(b=>b.disabled=true);
       $("#vd").innerHTML=`<div class="verdict ${ok?"ok":"no"}">${ok?`✔ 判對了：${C[w.y]}`+(k!==w.pred?"。你推翻了 AI，而且推翻得對！":""):`✖ 標準答案是 ${C[w.y]}，你判成 ${C[k]}`+(w.y!==0&&k===0?"：漏判，問題流到下一站了。":"。")}</div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-p" type="button" id="nx">${i+1<R.ids.length?"下一片":"完成這一批"} <kbd>空白</kbd></button></div>`;
@@ -468,6 +502,7 @@ function miniReview(done,key){
 }
 function reviewPost(key){const R=ST.d.rev[key],ok=R.ans.filter(a=>a.ok).length,ov=R.ans.filter((a,k)=>a.k!==wById[R.ids[k]].pred),ovOk=ov.filter(a=>a.ok).length;
   const autoErr=R.auto.filter(id=>wById[id].pred!==wById[id].y).length;
+  if(!ST.d.chg[key]){ST.d.chg[key]=1;const ae=R.auto.map(id=>wById[id]).reduce((s,w)=>s+errCost(w,w.pred),0);charge(-R.ids.length*COST.labor,`複判人力 ${R.ids.length} 片`,null,300);if(ae)charge(-ae,`AI 放行的 ${autoErr} 片判錯`,null,800)}
   return [["sys",`這一批你判對 ${ok}／${R.ids.length} 片${ov.length?`，推翻 AI ${ov.length} 次，其中 ${ovOk} 次推翻得對`:""}。`],
     ["sys",`同一時間，AI 自己放行了 ${R.auto.length} 片${autoErr?`。你不知道的是：裡面其實有 ${autoErr} 片判錯了。`:"，這次全部判對。"}`]]}
 function miniBoard(done){const ids=ST.d.evIds,top=C.indexOf(ST.d.evPat);let step=ST.d.patTried?1:0;
@@ -477,10 +512,10 @@ function miniBoard(done){const ids=ST.d.evIds,top=C.indexOf(ST.d.evPat);let step
       <div class="lotg" style="margin-top:12px">${ids.map((id,k)=>`<canvas width="128" height="128" data-k="${k}"></canvas>`).join("")}</div>
       <div class="choice" style="margin-top:14px">${step?hints.map(k=>`<button class="btn" type="button" data-h="${k}">${esc(HINT[C[k]])}</button>`).join(""):`<div class="cls">${C.slice(1).map((c,k)=>`<button class="btn" type="button" data-p="${k+1}">${c}</button>`).join("")}</div>`}</div><div id="bfb" style="margin-top:10px"></div>`);
     $("#pB").querySelectorAll(".lotg canvas").forEach(cv=>draw(cv,wById[ids[+cv.dataset.k]]));
-    $("#pB").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=+b.dataset.p;sfx(p===top?"ok":"no");ST.d.patOk=p===top;ST.d.patTried=1;save();
+    $("#pB").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=+b.dataset.p;sfx(p===top?"ok":"no");ST.d.patOk=p===top;ST.d.patTried=1;save();if(p!==top)charge(-2000,"看錯圖樣，多調一批資料",$("#bfb"));
       $("#bfb").innerHTML=`<div class="verdict ${p===top?"ok":"no"}">${p===top?"✔ 沒錯，這批主要是 "+C[top]:"✖ 再看一次：這批主要是 "+C[top]}</div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-p" type="button" id="bn">下一步</button></div>`;
       $("#pB").querySelectorAll("[data-p]").forEach(x=>x.disabled=true);$("#bn").onclick=()=>{step=1;render()};$("#bn").focus()});
-    $("#pB").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const k=+b.dataset.h;ST.d.evPick=C[k];ST.d.evOk=k===top;sfx(ST.d.evOk?"ok":"no");hidePanel();done()});
+    $("#pB").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const k=+b.dataset.h;ST.d.evPick=C[k];ST.d.evOk=k===top;sfx(ST.d.evOk?"ok":"no");if(!ST.d.evOk)charge(-15000,"追查方向錯了，產線多停 30 分鐘");hidePanel();done()});
   };
   render();
 }
@@ -495,11 +530,14 @@ function finish(){
   const humanTotal=R.length+rush.length;
   const you=R.reduce((s,r)=>s+errCost(r.w,r.k)+COST.labor,0)+released.reduce((s,w)=>s+errCost(w,w.pred),0);
   const all=[...R.map(r=>r.w),...released],ai=all.reduce((s,w)=>s+errCost(w,w.pred),0),human=all.length*(COST.labor+.03*COST.wrong);
-  const rank=acc>=.9&&ST.d.evOk&&ST.d.rush==="rule"?"良率守門員":acc>=.75?"可靠的夜班複判":acc>=.55?"漸入佳境的新人":"明天會更好的新人";
+  const money=ST.d.money,spent=START_MONEY-money;
+  const rank=money<0?"被主管約談的新人":acc>=.9&&money>=START_MONEY*.8&&ST.d.evOk&&ST.d.rush==="rule"?"良率守門員":acc>=.75?"可靠的夜班複判":acc>=.55?"漸入佳境的新人":"明天會更好的新人";
   const name=ST.name||"值班工程師";
   $("#eT").textContent=`下班了，${name}`;
-  $("#eS").textContent=`今天的稱號：${rank}。門檻 τ ${ST.d.tau.toFixed(2)}，親手複判 ${R.length} 片，AI 自己放行 ${released.length} 片。`;
-  const stats=[["複判正確率",`${Math.round(acc*100)}%`],["親手複判",`${R.length} 片`],["推翻 AI 而且對",ov.length?`${ovOk}／${ov.length}`:"沒有推翻"],["AI 放行中的漏判",`${missRel} 片`],["看板警示",ST.d.evOk?"方向正確":"方向偏了"],["製造部急件",ST.d.rush==="rule"?"照規則複判":"全交 AI"]];
+  $("#eS").textContent=`今天的稱號：${rank}。良率獎金剩下 ${fmt(money)}（扣了 ${fmt(spent)}）。門檻 τ ${ST.d.tau.toFixed(2)}，親手複判 ${R.length} 片，AI 自己放行 ${released.length} 片。`;
+  const stats=[["剩下的良率獎金",fmt(money)],["複判正確率",`${Math.round(acc*100)}%`],["親手複判",`${R.length} 片`],["推翻 AI 而且對",ov.length?`${ovOk}／${ov.length}`:"沒有推翻"],["AI 放行中的漏判",`${missRel} 片`],["看板警示",ST.d.evOk?"方向正確":"方向偏了"],["製造部急件",ST.d.rush==="rule"?"照規則複判":"全交 AI"]];
+  const L=ST.d.ledger;$("#eLedH").textContent=L.length?`扣款明細（${L.length} 筆）`:"扣款明細：一筆都沒有！";
+  $("#eLed").innerHTML=L.map(e=>`<div><b>${hhmm(e[0])}</b><span>${esc(e[1])}</span><b class="${e[2]<0?"neg":"pos"}">${e[2]>0?"+":""}${fmt(e[2])}</b></div>`).join("")+(L.length?`<div><b></b><span><b>合計</b></span><b class="neg">${fmt(-spent)}</b></div>`:"");
   $("#eStats").innerHTML=stats.map(s=>`<div class="st"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join("");
   $("#eTl").innerHTML=["hand","lot1","call","alarm","lot2","dawn"].map(k=>`<div><b>${hhmm(SEGS[k].t)}</b><span>${esc(SEGS[k].name)}</span></div>`).join("");
   const mx=Math.max(you,ai,human,1);
@@ -514,10 +552,10 @@ function finish(){
     `${hhmm(SEGS.alarm.t)}，${ST.d.evLot} 在良率看板上跳警示。主要圖樣是 ${ST.d.evPat}${ST.d.patOk?"，你一眼就看出來":"，你第二次才看出來"}；${ST.d.evOk?`你建議先查「${HINT[ST.d.evPick]}」，方向正確。`:`你建議先查「${HINT[ST.d.evPick]}」，主管提醒 ${ST.d.evPat} 通常先看「${HINT[ST.d.evPat]}」。`}`,
     `${ST.d.coffee?"中間你去喝了一杯咖啡。":"整晚你一口咖啡都沒喝。"}錯判成本估計：你＋AI NT$${Math.round(you).toLocaleString()}，如果全部交給 AI 是 NT$${Math.round(ai).toLocaleString()}。`];
   $("#eRep").innerHTML=rep.map(p=>`<p>${esc(p)}</p>`).join("");
-  ST.sum={acc,R:R.length,ovOk,ov:ov.length,missRel,rank,name,you,ai,human:humanTotal};
+  ST.sum={money,acc,R:R.length,ovOk,ov:ov.length,missRel,rank,name,you,ai,human:humanTotal};
   makeCard(stats,rank,name);
-  const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(Math.round(acc*100)>=b.acc){b.acc=Math.round(acc*100);b.rank=rank}store.set("wn_best",b);store.del("wn_save");
-  hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
+  const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;if(Math.round(acc*100)>=b.acc){b.acc=Math.round(acc*100);b.rank=rank}store.set("wn_best",b);store.del("wn_save");
+  document.querySelectorAll(".fly").forEach(f=>f.remove());hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
 }
 function makeCard(stats,rank,name){const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
   x.fillStyle="#0d171d";x.fillRect(0,0,720,1280);const g=x.createRadialGradient(360,390,40,360,390,420);g.addColorStop(0,"#21414f");g.addColorStop(1,"#0d171d");x.fillStyle=g;x.fillRect(0,64,720,800);
@@ -527,7 +565,7 @@ function makeCard(stats,rank,name){const cv=document.createElement("canvas");cv.
   x.fillStyle="#e6eff2";x.font="900 60px 'Noto Sans TC',sans-serif";x.fillText("下班了",40,725);x.font="700 36px 'Noto Sans TC',sans-serif";x.fillText(`${name}・${rank}`,40,780);
   stats.slice(0,6).forEach((s,i)=>{const cx=40+(i%2)*330,cy=870+Math.floor(i/2)*120;x.fillStyle="#3fd0a8";x.font="700 42px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(s[1],cx,cy);x.fillStyle="#93a9b2";x.font="500 23px 'Noto Sans TC',sans-serif";x.fillText(s[0],cx,cy+34)});
   x.fillStyle="#7d939c";x.font="500 21px 'Noto Sans TC',sans-serif";x.fillText("晶圓圖：WM-811K 測試集・AI：本專題 CNN",40,1240);$("#cardImg").src=cv.toDataURL("image/png")}
-$("#eCopy").onclick=async()=>{const s=ST.sum;const t=`夜班複判｜${s.name}・${s.rank}\n複判正確率 ${Math.round(s.acc*100)}%（${s.R} 片），推翻 AI 且正確 ${s.ovOk}/${s.ov}\nAI 放行中的漏判 ${s.missRel} 片\n錯判成本：你＋AI NT$${Math.round(s.you).toLocaleString()}／全交 AI NT$${Math.round(s.ai).toLocaleString()}`;
+$("#eCopy").onclick=async()=>{const s=ST.sum;const t=`夜班複判｜${s.name}・${s.rank}\n良率獎金剩下 ${fmt(s.money)}／${fmt(START_MONEY)}\n複判正確率 ${Math.round(s.acc*100)}%（${s.R} 片），推翻 AI 且正確 ${s.ovOk}/${s.ov}\nAI 放行中的漏判 ${s.missRel} 片\n錯判成本：你＋AI NT$${Math.round(s.you).toLocaleString()}／全交 AI NT$${Math.round(s.ai).toLocaleString()}`;
   try{await navigator.clipboard.writeText(t);$("#eMsg").textContent="已複製結算文字。"}catch(e){$("#eMsg").textContent="這個環境不能複製，可以直接截圖。"}};
 $("#eAgain").onclick=()=>startGame(true);
 $("#eHome").onclick=()=>goHome();
@@ -558,13 +596,13 @@ document.addEventListener("keydown",e=>{
   if(!$("#codex").hidden||!$("#sys").hidden)return;
   if(!$("#tcard").hidden&&(e.key===" "||e.key==="Enter")){e.preventDefault();titleCard.fin&&titleCard.fin();return}
   if(!$("#panel").hidden&&miniReview.key&&$("#big")){miniReview.key(e);return}
-  if(!$("#dlg").hidden&&(e.key===" "||e.key==="Enter")&&say.adv){e.preventDefault();say.adv();return}
+  if(!$("#dlg").hidden&&(e.key===" "||e.key==="Enter")&&say.adv&&!e.target.closest("[data-c]")){e.preventDefault();say.adv();return}
 });
 
 /* ---------- 主頁 ---------- */
 let homeW=null,ang=0;
 function homeInit(){const sv=store.get("wn_save",null),b=store.get("wn_best",null);$("#goBtn").textContent=sv?"繼續值班":"開始值班";$("#newBtn").hidden=!sv;
-  $("#homeRec").innerHTML=b?`上過 <b>${b.n}</b> 班・最高正確率 <b>${b.acc}%</b>・最好的稱號 <b>${esc(b.rank)}</b>`:"";$("#pname").value=sv?sv.name:store.get("wn_name","");sndUI()}
+  $("#homeRec").innerHTML=b?`上過 <b>${b.n}</b> 班・最高正確率 <b>${b.acc}%</b>・最多留下 <b>${b.money==null?"—":fmt(b.money)}</b> 獎金・最好的稱號 <b>${esc(b.rank)}</b>`:"";$("#pname").value=sv?sv.name:store.get("wn_name","");sndUI()}
 function homeLoop(){if($("#home").hidden)return;const cv=$("#homeCv"),r=cv.getBoundingClientRect();if(r.width&&cv.width!==Math.round(r.width)){cv.width=Math.round(r.width);cv.height=Math.round(r.height)}
   const x=cv.getContext("2d"),Wd=cv.width,H=cv.height,R=Math.min(Wd,H)*.36;x.clearRect(0,0,Wd,H);
   if(homeW){x.save();x.translate(Wd/2,H/2);x.rotate(ang);const c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=homeW._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(-R+xx*c+.5,-R+yy*c+.5,c-1,c-1)}x.restore();
