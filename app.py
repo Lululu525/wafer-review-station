@@ -10,6 +10,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from PIL import Image
 
 # 相容舊版 Streamlit（<1.50 沒有 width="stretch"，改用 use_container_width），讓沒有網路的電腦也能直接 demo
 def _compat(fn):
@@ -142,7 +143,7 @@ n_rev_done = int((batch["status"] == "已複判").sum())
 st.title("🔬 晶圓缺陷 AI 初判＋人工複判工作站")
 st.caption(f"今日進料第 {ss.seed} 批：{batch['lot'].nunique()} 個 lot、{len(batch):,} 片晶圓　｜　來源：{src}　｜　資料：WM-811K（{META.get('source', '')}）")
 
-tabs = st.tabs(["📊 今日總覽", "🎚️ 門檻決策", "🔍 複判佇列", "🏭 良率看板", "📝 複判紀錄"])
+tabs = st.tabs(["📊 今日總覽", "🎚️ 門檻決策", "🔍 複判佇列", "🏭 良率看板", "📝 複判紀錄", "📤 上傳檢測"])
 
 # ---------- 今日總覽 ----------
 with tabs[0]:
@@ -154,6 +155,10 @@ with tabs[0]:
     c[3].metric(f"全時人力（{P.hours_per_shift:g} 小時／人）", f"{r['fte']:.2f} 人")
     c[4].metric(f"預估錯判（漏判 {r['miss']:.1f} 片）", f"{r['total_errors']:.1f} 片")
     c[5].metric("預估當日成本（NT$）", ntd(r["total_cost"]))
+    report = batch[["wafer_id", "lot", "pred", "conf", "status", "final"]].rename(columns={
+        "wafer_id": "晶圓", "lot": "lot", "pred": "AI 判定", "conf": "AI 信心", "status": "分流結果", "final": "最終判定"})
+    st.download_button("⬇️ 匯出今日檢測報表 CSV", report.to_csv(index=False).encode("utf-8-sig"),
+                       f"wafer_report_{datetime.now():%Y%m%d}_batch{ss.seed}.csv", "text/csv")
 
     st.subheader("三種做法比一比（今日這批）")
     s = core.strategies(batch, P)
@@ -300,3 +305,130 @@ with tabs[4]:
             log = log[known]
             st.write(f"人工最終判定正確率 **{(log['final'] == log['true_label']).mean():.1%}**，"
                      f"同一批若直接用模型答案：**{(log['model_pred'] == log['true_label']).mean():.1%}**")
+
+
+# ---------- 上傳檢測（現場推論：ONNX 模型＋Grad-CAM 熱力圖） ----------
+@st.cache_resource
+def load_onnx():
+    p = os.path.join(ART_DIR, "wafer_cnn.onnx")
+    if not os.path.exists(p):
+        return None, None
+    import onnxruntime as ort
+    return ort.InferenceSession(p, providers=["CPUExecutionProvider"]), np.load(os.path.join(ART_DIR, "cam_weights.npy"))
+
+
+def read_wafer(name: str, data: bytes) -> np.ndarray:
+    """CSV／TXT（逗號或空白分隔）或 .npy，內容是 0／1／2 的二維矩陣。"""
+    if name.lower().endswith(".npy"):
+        m = np.load(io.BytesIO(data), allow_pickle=False)
+    else:
+        txt = data.decode("utf-8-sig").strip()
+        m = np.loadtxt(io.StringIO(txt), delimiter="," if "," in txt.splitlines()[0] else None)
+    m = np.asarray(m)
+    if m.ndim != 2 or m.size == 0 or not np.isin(np.unique(m), [0, 1, 2]).all():
+        raise ValueError("需要由 0／1／2 組成的二維矩陣（0 晶圓外、1 良品、2 不良）")
+    return m.astype(np.uint8)
+
+
+def resize_nn(m: np.ndarray, s: int = 64) -> np.ndarray:
+    h, w = m.shape
+    return m[(np.arange(s) * h / s).astype(int)][:, (np.arange(s) * w / s).astype(int)]
+
+
+def wafer_rgb(m: np.ndarray, px: int = 240) -> np.ndarray:
+    pal = np.array([[255, 255, 255], [201, 214, 223], [217, 115, 26]], dtype=np.uint8)
+    h, w = m.shape
+    return np.asarray(Image.fromarray(pal[m]).resize((round(px * w / max(h, w)), round(px * h / max(h, w))), Image.NEAREST))
+
+
+def cam_rgb(m64: np.ndarray, cam: np.ndarray, px: int = 240) -> np.ndarray:
+    stops = np.array([[48, 18, 59], [40, 110, 230], [30, 200, 160], [250, 210, 40], [220, 40, 20]], float)
+    t = np.clip(cam, 0, 1) * (len(stops) - 1)
+    lo = np.floor(t).astype(int).clip(0, len(stops) - 2)
+    col = stops[lo] + (stops[lo + 1] - stops[lo]) * (t - lo)[..., None]
+    base = np.where((m64 >= 1)[..., None], 225.0, 255.0)
+    a = (np.clip(cam * 1.2, 0, 0.85) * (m64 >= 1))[..., None]
+    img = (base * (1 - a) + col * a).astype(np.uint8)
+    return np.kron(img, np.ones((px // 64, px // 64, 1), dtype=np.uint8))
+
+
+def infer(maps64: np.ndarray):
+    sess, W = load_onnx()
+    x = np.stack([(maps64 >= 1), (maps64 == 2)], 1).astype(np.float32)
+    logits, feat = sess.run(None, {"x": x})
+    z = logits / META["temperature"]
+    p = np.exp(z - z.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
+    cams = []
+    for i in range(len(x)):
+        c = np.maximum(np.tensordot(W[p[i].argmax()], feat[i], 1), 0)
+        c = np.asarray(Image.fromarray((c / (c.max() + 1e-9) * 255).astype(np.uint8)).resize((64, 64), Image.BILINEAR)) / 255.0
+        cams.append(c)
+    return p, cams
+
+
+with tabs[5]:
+    st.subheader("📤 上傳晶圓圖，AI 現場判斷")
+    sess, _ = load_onnx()
+    if sess is None:
+        st.warning("找不到 artifacts/wafer_cnn.onnx，無法現場推論。")
+    else:
+        st.caption("支援 CSV／TXT／NPY：由 0（晶圓外）、1（良品 die）、2（不良 die）組成的矩陣，大小不限，可一次上傳多片。"
+                   "分流規則沿用側邊欄的門檻 τ 和「一律人工確認」類別。")
+        files = st.file_uploader("拖曳晶圓圖檔案到這裡", type=["csv", "txt", "npy"], accept_multiple_files=True)
+        a, b = st.columns(2)
+        demo = a.button("🎲 沒有檔案？從測試集隨機抽 6 片示範", width="stretch")
+        sample_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
+        if os.path.isdir(sample_dir):
+            zbuf = io.BytesIO()
+            import zipfile
+            with zipfile.ZipFile(zbuf, "w") as zf:
+                for fn in sorted(os.listdir(sample_dir)):
+                    if fn.endswith(".csv"):
+                        zf.write(os.path.join(sample_dir, fn), fn)
+            b.download_button("⬇️ 下載示範用晶圓圖（8 個 CSV）", zbuf.getvalue(), "wafer_samples.zip", "application/zip",
+                              width="stretch")
+        if demo:
+            ss.up_demo = np.random.default_rng().choice(len(MAPS), 6, replace=False).tolist()
+        items = []
+        for f in files or []:
+            try:
+                items.append((f.name, read_wafer(f.name, f.getvalue()), None))
+            except Exception as e:
+                st.error(f"{f.name}：{e}")
+        if not files and ss.get("up_demo"):
+            items = [(f"測試集 {DF['wafer_id'].iloc[i]}", MAPS[i], DF["label"].iloc[i]) for i in ss.up_demo]
+        if items:
+            import time as _time
+            t0 = _time.perf_counter()
+            m64 = np.stack([resize_nn(m) if m.shape != (64, 64) else m for _, m, _ in items])
+            probs, cams = infer(m64)
+            ms = (_time.perf_counter() - t0) * 1000
+            st.success(f"{len(items)} 片晶圓推論完成，共 {ms:.0f} 毫秒（平均每片 {ms / len(items):.1f} 毫秒，雲端 CPU）")
+            rows = []
+            for (name, m, truth), p, cam, x64 in zip(items, probs, cams, m64):
+                k = int(p.argmax()); pred = CLASSES[k]; conf = float(p[k])
+                top2 = np.argsort(p)[::-1][1]
+                if pred in P.force_review:
+                    decision, why = "送人工複判", f"{pred} 屬於一律人工確認的類別"
+                elif conf < P.tau:
+                    decision, why = "送人工複判", f"信心 {conf:.0%} 低於門檻 {P.tau:.2f}"
+                else:
+                    decision, why = "自動放行", f"信心 {conf:.0%} ≥ 門檻 {P.tau:.2f}"
+                rows.append({"檔案": name, "原始尺寸": f"{m.shape[0]}×{m.shape[1]}", "AI 判定": pred, "信心": round(conf, 4),
+                             "第二可能": f"{CLASSES[top2]}（{p[top2]:.0%}）", "分流": decision, "原因": why,
+                             "標準答案": truth if truth is not None else "—", "檢測時間": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                             "檢測人員": reviewer})
+                with st.container(border=True):
+                    c1, c2, c3 = st.columns([1, 1, 1.6])
+                    c1.image(wafer_rgb(m), caption=f"{name}（原圖 {m.shape[0]}×{m.shape[1]}）")
+                    c2.image(cam_rgb(x64, cam), caption="Grad-CAM：模型判斷時注意的位置（越紅越重要）")
+                    with c3:
+                        (st.success if decision == "自動放行" else st.warning)(f"**{decision}**　{why}")
+                        st.metric("AI 判定", pred, f"信心 {conf:.1%}", delta_color="off")
+                        st.caption(f"第二可能：{CLASSES[top2]}（{p[top2]:.1%}）" + (f"　｜　標準答案：{truth}" if truth else ""))
+                        st.bar_chart(pd.Series(p, index=CLASSES, name="機率"), height=160)
+            res = pd.DataFrame(rows)
+            st.subheader("本次檢測結果")
+            st.dataframe(res, width="stretch", hide_index=True)
+            st.download_button("⬇️ 匯出檢測結果 CSV", res.to_csv(index=False).encode("utf-8-sig"),
+                               f"upload_results_{datetime.now():%Y%m%d_%H%M%S}.csv", "text/csv")
