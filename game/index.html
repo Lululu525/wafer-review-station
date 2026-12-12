@@ -271,8 +271,9 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
     <label for="pname" class="fine" style="color:#93a9b2">你的名字</label>
     <input id="pname" maxlength="12" autocomplete="off" placeholder="可以不填">
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-p" id="goBtn" type="button">開始值班</button><button class="btn" id="newBtn" type="button" hidden>從頭開始</button><button class="btn" id="codexHome" type="button">圖鑑</button></div>
-    <div class="roles" id="roles" hidden><p class="fine" style="color:#93a9b2">選一個今晚的位子。三個角色都會用到同一套晶圓圖 AI 分類系統。</p>
+    <div class="roles" id="roles" hidden><p class="fine" style="color:#93a9b2">選一個今晚的位子。每個位子都會用到同一套晶圓圖 AI 分類系統。</p>
       <button class="rolec" type="button" data-role="review"><i style="background:#0f7a63">判</i><div><b>複判工程師・整個夜班</b><span>22:00–06:00。設門檻、逐片複判 AI 沒把握的晶圓、處理機台警示。約 8 分鐘。</span></div></button>
+      <button class="rolec" type="button" data-role="day"><i style="background:#d99a1e">日</i><div><b>複判工程師・白班</b><span>08:00–20:00。同樣的複判工作，換成白天：午餐、下午的機台警示、實習生的問題。約 8 分鐘。</span></div></button>
       <button class="rolec" type="button" data-role="qa"><i style="background:#c75a1a">品</i><div><b>品保工程師・放還是擋</b><span>01:40 on-call。出貨前抽到刮痕，用系統掃整批，決定放行、擋下或挑片。約 4 分鐘。</span></div></button>
       <button class="rolec" type="button" data-role="pie"><i style="background:#5a7d2f">整</i><div><b>製程整合工程師・四批貨的判決</b><span>01:10。四批晶圓針測結果出爐，八點出貨前逐批判決、找原因、跟客戶交代。約 5 分鐘。</span></div></button>
     </div>
@@ -399,7 +400,7 @@ function termify(t){let h=esc(t);for(const [k] of GLOSS){const re=new RegExp("(?
 document.addEventListener("click",e=>{const t=e.target.closest(".term");if(!t)return;e.stopPropagation();const g=GLOSS.find(x=>x[0]===t.dataset.t);if(!g)return;const tip=$("#tip");tip.innerHTML=`<b>${esc(g[0])}</b>${esc(g[1])}`;tip.hidden=false;clearTimeout(tip.h);tip.h=setTimeout(()=>tip.hidden=true,5000)},true);
 function say(lines,done,opts={}){
   busy=true;let i=0,typing=null;const d=$("#dlg");d.hidden=false;hideGuide();
-  const show=()=>{const [who,txt]=lines[i],c=CAST[who]||CAST.sys,last=i===lines.length-1,st=opts.status&&who!=="me"&&who!=="sys"?opts.status:c.role;
+  const show=()=>{const [who,txt0]=lines[i],txt=dayT(txt0),c=CAST[who]||CAST.sys,last=i===lines.length-1,st=opts.status&&who!=="me"&&who!=="sys"?opts.status:c.role;
     d.innerHTML=(who==="sys"?"":`<div class="who"><i style="background:${c.color}">${c.tag}</i>${esc(who==="me"?(ST.name||"你"):c.name)}${st?`<span class="fine">・${esc(st)}</span>`:""}</div>`)+
       `<div class="txt ${who==="sys"?"narr":""}"></div>`+
       (last&&opts.real?`<div class="real" hidden><b>真實世界怎麼做</b>${esc(opts.real)}</div>`:"")+
@@ -431,7 +432,7 @@ function setTarget(id){G3&&G3.mark(id);document.querySelectorAll(".hot").forEach
   const P=PLACES[id];bang.setAttribute("x",P.xy[0]-9);bang.setAttribute("y",P.xy[1]);bang.setAttribute("opacity",1);const el=document.getElementById("h-"+(id==="early"?"senior":id));el&&el.classList.add("on");panTo(P.xy[0])}
 function panTo(x){const r=$("#room"),sv=r.querySelector("svg");if(r.scrollWidth<=r.clientWidth+2)return;r.scrollLeft=x/1200*sv.getBoundingClientRect().width-r.clientWidth/2}
 function hideGuide(){$("#guide").hidden=true}
-function showGuide(){const B=curBeat();if(!B||busy||!B.to){hideGuide();return}if(tooTired()){$("#gT").textContent=`體力剩 ${Math.round(ST.d.sta)}%，先去喝杯咖啡`;$("#gGo").textContent="去咖啡機";$("#guide").hidden=false;setTarget("coffee");return}$("#gT").textContent=B.guide;$("#gGo").textContent=PLACES[B.to].go;$("#guide").hidden=false;setTarget(B.to)}
+function showGuide(){const B=curBeat();if(!B||busy||!B.to){hideGuide();return}if(tooTired()){$("#gT").textContent=`體力剩 ${Math.round(ST.d.sta)}%，先去喝杯咖啡`;$("#gGo").textContent="去咖啡機";$("#guide").hidden=false;setTarget("coffee");return}$("#gT").textContent=dayT(B.guide);$("#gGo").textContent=PLACES[B.to].go;$("#guide").hidden=false;setTarget(B.to)}
 $("#gGo").onclick=()=>{const B=curBeat();if(!B||!B.to||busy)return;const to=tooTired()?"coffee":B.to;if(G3){hideGuide();G3.walkTo(to,()=>{if(!busy)reach(to)})}else reach(to)};
 ["senior","lead","station","board","etch","fse","coffee"].forEach(id=>{
   const g=document.getElementById("h-"+id);const act=()=>{if(busy||!ST)return;reach(id==="senior"&&ST.seg==="dawn"?"early":id)};g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
@@ -451,6 +452,8 @@ function etchState(down){G3&&G3.etch(down);$("#chip").hidden=!down;$("#towR").se
 function stationShow(w,q){G3&&G3.station(w,q);$("#stQ").textContent=q==null?"0":q;const g=$("#stWafer");g.innerHTML="";if(!w)return;
   const cv=document.createElement("canvas");cv.width=64;cv.height=64;draw(cv,w);g.innerHTML=`<image href="${cv.toDataURL()}" x="496" y="304" width="88" height="88"/>`}
 function seniorGone(a){$("#h-senior").style.opacity=a?.25:1;G3&&G3.away(a)}
+const DAY_MAP=[["今晚","今天"],["整晚","整天"],["夜班複判","複判"],["吃宵夜","吃午餐"],["宵夜","午餐"],["天亮前","下班前"],["天亮","下班"],["回去睡吧","回家休息吧"],["睡得比較安心","下班比較安心"]];
+function dayT(t){if(!ST||!ROLES[ST.role]||!ROLES[ST.role].day)return t;for(const [a,b] of DAY_MAP)t=t.split(a).join(b);return t}
 function setNpc(name,cloth,hair,long){G3&&G3.npc(name,cloth,hair,long);$("#seniorLbl").textContent=name;$("#seniorCloth").setAttribute("fill","#"+cloth.toString(16).padStart(6,"0"));$("#seniorHair").setAttribute("fill","#"+hair.toString(16).padStart(6,"0"));$("#h-senior").setAttribute("aria-label",name)}
 function personAs(early){G3&&G3.early(early);$("#seniorLbl").textContent=early?"早班・小林":"交班學姊・佩珊";$("#seniorCloth").setAttribute("fill",early?"#7a5cc7":"#a8327a");$("#seniorHair").setAttribute("fill",early?"#1d1d1d":"#4a2c1d");$("#h-senior").setAttribute("aria-label",early?"早班小林":"交班學姊佩珊")}
 
@@ -466,7 +469,7 @@ function init3D(){
   R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
   const S=new THREE.Scene();S.background=new THREE.Color(0x0e1a21);S.fog=new THREE.Fog(0x0e1a21,22,40);
   const cam=new THREE.PerspectiveCamera(40,1,.1,100);
-  S.add(new THREE.HemisphereLight(0xbfd8e6,0x1a2a32,.75));
+  const hemi=new THREE.HemisphereLight(0xbfd8e6,0x1a2a32,.75);S.add(hemi);
   const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-4,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:1,far:30});S.add(sun);
   const lamp=new THREE.PointLight(0x7fe3c8,.5,9);lamp.position.set(.5,2.6,1.2);S.add(lamp);
@@ -605,6 +608,7 @@ function init3D(){
   }
   function start(){if(running)return;running=true;size();last=performance.now();requestAnimationFrame(frame)}
   return {start,walkTo,mark(id){markId=id},board:boardDraw,etch(d){etchDown=!!d;etchDraw()},station:stationDraw,
+    day(on){const c=on?0x8fb3c4:0x0e1a21;S.background.set(c);S.fog.color.set(c);hemi.intensity=on?1.1:.75;sun.intensity=on?1:.75;lamp.intensity=on?.15:.5},
     npc(name,cloth,hair,long){seniorName=name;const p=people.senior,u=p.userData;u.body.material.color.set(cloth);u.arms.forEach(a=>a.material.color.set(cloth));u.hair.material.color.set(hair);u.hair.scale.y=long?1:.4;u.hair.position.y=long?1.55:1.7},
     early(e){this.npc(e?"早班・小林":"交班學姊・佩珊",e?0x7a5cc7:0xa8327a,e?0x1d1d1d:0x4a2c1d,!e)},
     away(a){seniorAway=a;people.senior.visible=!a},
@@ -790,9 +794,28 @@ function miniPIELots(done){ST.d.lots=ST.d.lots||{};const P=ST.d.lots;
     $("#pieOk").onclick=()=>{rushStop("pie");hidePanel();done()}};
   render()}
 
+/* ---------- 白班：同一套複判流程，換成白天的時間與事件 ---------- */
+const SEGS_DAY={...SEGS_REVIEW,
+  hand:{...SEGS_REVIEW.hand,sub:"早上八點。夜班的佩珊熬了一整晚，正在等你。",t:8*60},
+  lot1:{...SEGS_REVIEW.lot1,sub:"九點過後，白天的貨量比晚上還多。",t:9*60+10},
+  snack:{...SEGS_REVIEW.snack,name:"午餐時間",sub:"十二點。員工餐廳今天有滷肉飯。",t:12*60},
+  call:{...SEGS_REVIEW.call,t:13*60+20},
+  alarm:{...SEGS_REVIEW.alarm,sub:"下午三點十二分，DRY-07 的紅燈亮了。",t:15*60+12},
+  lot2:{...SEGS_REVIEW.lot2,name:"下班前的最後一批",sub:"四點半，機台修好了，晶圓又開始流動。",t:16*60+30},
+  intern:{...SEGS_REVIEW.intern,name:"實習生小安",sub:"五點二十分，實習生小安傳來一則訊息。",t:17*60+20},
+  dawn:{...SEGS_REVIEW.dawn,sub:"晚上八點，夜班的小林來接班了。",img:"room",t:20*60}};
+const BEATS_DAY=BEATS_REVIEW.map(b=>({...b}));
+(()=>{const f=(seg,to)=>BEATS_DAY.find(b=>b.seg===seg&&(to===undefined||b.to===to));
+  const hand=f("hand","senior"),l=hand.lines;hand.lines=()=>{const x=l();x[0]=["senior","你來了！我值了一整晚的夜班，交班完就要回去睡了，先講重點。"];return x};
+  const sn=f("snack");sn.lines=()=>[["lead","吃飯了嗎？今天員工餐廳有滷肉飯，要不要一起去？"],["lead","以前還沒有 AI 的時候，白班光是看晶圓圖就看不完，午餐都在座位上扒兩口。"]];
+  const it=f("intern"),il=it.lines;it.lines=()=>{const x=il();x[0][1]=x[0][1].replace("我是白天的實習生小安，剛好早到。","我是實習生小安，今天在跟品保學姊學看圖。");return x};
+  const dw=f("dawn","early"),dl=dw.lines;dw.lines=()=>{const x=dl();x[0]=["early","晚安！白班還好嗎？"];return x};
+  const en=f("dawn",undefined);const last=BEATS_DAY[BEATS_DAY.length-1];last.lines=()=>[["sys","你走出廠房，天已經黑了。晶圓還在一片一片過站，換夜班看著。"]]})();
+
 /* ---------- 角色表 ---------- */
 const ROLES={
-  review:{name:"複判工程師",segs:SEGS_REVIEW,talk:TALK_REVIEW,beats:BEATS_REVIEW,tau:null},
+  review:{name:"複判工程師",segs:SEGS_REVIEW,talk:TALK_REVIEW,beats:BEATS_REVIEW,tau:null,reviewLike:1},
+  day:{name:"複判工程師（白班）",segs:SEGS_DAY,talk:TALK_REVIEW,beats:BEATS_DAY,tau:null,reviewLike:1,day:1},
   qa:{name:"品保工程師",sta:70,segs:SEGS_QA,talk:TALK_QA,beats:BEATS_QA,tau:.9,npc:["夜班組長・阿凱",0xc75a1a,0x2b2b2b,false]},
   pie:{name:"製程整合工程師",sta:70,segs:SEGS_PIE,talk:TALK_PIE,beats:BEATS_PIE,tau:.9,npc:["測試課・俊宏",0x5a7d2f,0x3a2a1a,false]}
 };
@@ -816,7 +839,7 @@ function finishRole(){const RD=ROLES[ST.role],money=net(),spent=ST.d.ded||0,name
   $("#eCmp").innerHTML="";$("#eCmp").previousElementSibling.hidden=true;$("#eMiss").innerHTML="";$("#eMissH").textContent="";
   const L=ST.d.ledger;$("#eLedH").textContent=L.length?`薪水明細（扣薪 ${L.filter(e=>e[2]).length} 筆）`:"薪水明細：一筆都沒扣！";
   $("#eLed").innerHTML=`<div class="lh"><b></b><span>時薪 ${WAGE} × ${hrs(workMin())}</span><b class="pos">${fmt(gross())}</b></div>`+L.map(e=>`<div><b>${hhmm(e[0])}</b><span>${esc(e[1])}${e[3]?`<small>公司損失 ${fmt(e[3])}</small>`:""}</span><b class="${e[2]<0?"neg":""}">${e[2]?fmt(e[2]):"—"}</b></div>`).join("")+`<div><b></b><span><b>實領薪水</b>（公司損失合計 ${fmt(ST.d.loss||0)}）</span><b>${fmt(net())}</b></div>`;
-  rep.push(rushLine());$("#eRep").innerHTML=rep.map(p=>`<p>${esc(p)}</p>`).join("");
+  rep.push(rushLine());$("#eRep").innerHTML=rep.map(p=>`<p>${esc(dayT(p))}</p>`).join("");
   ST.sum={text:`夜班複判｜${RD.name}｜${name}・${rank}\n實領薪水 ${fmt(money)}（公司損失 ${fmt(ST.d.loss||0)}）\n`+stats.slice(1).map(s=>`${s[0]}：${s[1]}`).join("\n")};
   makeCard(stats,rank,name,{head:`夜班複判 · ${RD.name}`,w,cap});
   const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;store.set("wn_best",b);store.del("wn_save");
@@ -832,13 +855,13 @@ function startGame(fresh,role){
   ST=sv?{...sv,seg:null,role}:{role,bi:0,seg:null,clock:SEGS[BEATS[0].seg].t,d:{rev:{},ded:0,loss:0,ledger:[],chg:{},tau:RD.tau,sta:RD.sta||100,staMin:RD.sta||100,cups:0,lastClk:SEGS[BEATS[0].seg].t,start:SEGS[BEATS[0].seg].t,rushRes:{}},name:$("#pname").value.trim().slice(0,12)};
   store.set("wn_name",$("#pname").value.trim());
   $("#home").hidden=true;$("#end").hidden=true;$("#hud").hidden=false;$("#room").hidden=false;sndUI();
-  if(G3===null&&!startGame.tried){startGame.tried=1;G3=init3D()}if(G3){G3.reset();G3.start()}
+  if(G3===null&&!startGame.tried){startGame.tried=1;G3=init3D()}if(G3){G3.reset();G3.day(!!RD.day);G3.start()}document.body.classList.toggle("dayshift",!!RD.day);
   boardShow(false);etchState(false);if(RD.npc)setNpc(...RD.npc);else personAs(false);seniorGone(false);stationShow(null,0);nextBeat();
 }
 function nextBeat(){
   const B=curBeat();if(!B)return;
   if(ST.seg!==B.seg){ST.seg=B.seg;const S=SEGS[B.seg];ST.clock=Math.max(ST.clock,S.t);
-    if(ST.role==="review"){if(B.seg==="alarm"&&!ST.d.evLot)prepEvent();if(B.seg!=="hand")seniorGone(B.seg!=="dawn")}if(S.enter)S.enter();
+    if(ROLES[ST.role].reviewLike){if(B.seg==="alarm"&&!ST.d.evLot)prepEvent();if(B.seg!=="hand")seniorGone(B.seg!=="dawn")}if(S.enter)S.enter();
     S.scene();
     hud();save();titleCard(S,()=>go(B));return}
   go(B);
@@ -925,7 +948,7 @@ function miniBoard(done){const ids=ST.d.evIds,top=C.indexOf(ST.d.evPat);let step
 /* ---------- 結算：照玩家實際做的事寫 ---------- */
 function allRev(){const out=[];for(const r of Object.values(ST.d.rev))r.ans.forEach((a,k)=>out.push({w:wById[r.ids[k]],k:a.k,ok:a.ok}));return out}
 function errCost(w,k){if(k===w.y)return 0;return (w.y!==0&&k===0)?COST.miss:(w.y===0?COST.false:COST.wrong)}
-function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousElementSibling.hidden=false;
+function finish(){if(!ROLES[ST.role].reviewLike)return finishRole();$("#eCmp").previousElementSibling.hidden=false;
   const R=allRev(),A=Object.values(ST.d.rev).flatMap(r=>r.auto).map(id=>wById[id]),rush=(ST.d.rushIds||[]).map(id=>wById[id]);
   const acc=R.length?R.filter(r=>r.ok).length/R.length:1,ov=R.filter(r=>r.k!==r.w.pred),ovOk=ov.filter(r=>r.ok).length;
   const released=[...A,...rush],relErr=released.filter(w=>w.pred!==w.y),missRel=relErr.filter(w=>w.y!==0&&w.pred===0).length;
@@ -943,7 +966,7 @@ function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousE
   $("#eStats").innerHTML=stats.map(s=>`<div class="st"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join("");
   $("#eTl").innerHTML=["hand","lot1","call","alarm","lot2","dawn"].map(k=>`<div><b>${hhmm(SEGS[k].t)}</b><span>${esc(SEGS[k].name)}</span></div>`).join("");
   const mx=Math.max(you,ai,human,1);
-  $("#eCmp").innerHTML=[["你＋AI 分流（你今晚的做法）",you,"var(--brand)"],["全部交給 AI",ai,"var(--warn)"],["全部人工（假設 97% 判對）",human,"var(--muted)"]].map(r=>`<div class="bar"><span>${r[0]}</span><i><b style="width:${Math.max(2,r[1]/mx*100)}%;background:${r[2]}"></b></i><span class="mono">NT$${Math.round(r[1]).toLocaleString()}</span></div>`).join("")+`<p class="fine">漏判 NT$30,000、錯類 8,000、誤報 2,000、每片複判人力 NT$2.5，和專題報告的假設相同。「全部人工」另外需要約 ${Math.round(all.length*20/60)} 分鐘（每片 20 秒），一天 2,000 片就是 11 小時以上。</p>`;
+  $("#eCmp").innerHTML=[[dayT("你＋AI 分流（你今晚的做法）"),you,"var(--brand)"],["全部交給 AI",ai,"var(--warn)"],["全部人工（假設 97% 判對）",human,"var(--muted)"]].map(r=>`<div class="bar"><span>${r[0]}</span><i><b style="width:${Math.max(2,r[1]/mx*100)}%;background:${r[2]}"></b></i><span class="mono">NT$${Math.round(r[1]).toLocaleString()}</span></div>`).join("")+`<p class="fine">漏判 NT$30,000、錯類 8,000、誤報 2,000、每片複判人力 NT$2.5，和專題報告的假設相同。「全部人工」另外需要約 ${Math.round(all.length*20/60)} 分鐘（每片 20 秒），一天 2,000 片就是 11 小時以上。</p>`;
   $("#eMissH").textContent=relErr.length?`AI 放行裡藏著的 ${relErr.length} 個錯誤`:"AI 放行的晶圓全部判對";
   $("#eMiss").innerHTML=relErr.slice(0,10).map((w,k)=>`<figure><canvas width="64" height="64" data-k="${k}"></canvas>AI：${C[w.pred]}<br>答案：${C[w.y]}</figure>`).join("");
   $("#eMiss").querySelectorAll("canvas").forEach(cv=>draw(cv,relErr[+cv.dataset.k]));
@@ -953,13 +976,13 @@ function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousE
     ST.d.rush==="rule"?"製造部的急件，你堅持照規則複判。":`製造部的急件，你讓 AI 全部放行。這批裡原本該由人看的 ${rush.length} 片，${rushErr?`有 ${rushErr} 片其實判錯了`:"這次運氣好，沒有出錯"}。`,
     `${hhmm(SEGS.alarm.t)}，${ST.d.evLot} 在良率看板上跳警示。主要圖樣是 ${ST.d.evPat}${ST.d.patOk?"，你一眼就看出來":"，你第二次才看出來"}；${ST.d.evOk?`你建議先查「${HINT[ST.d.evPick]}」，方向正確。`:`你建議先查「${HINT[ST.d.evPick]}」，主管提醒 ${ST.d.evPat} 通常先看「${HINT[ST.d.evPat]}」。`}`,
     `${ST.d.coffee?"中間你去喝了一杯咖啡。":"整晚你一口咖啡都沒喝。"}錯判成本估計：你＋AI NT$${Math.round(you).toLocaleString()}，如果全部交給 AI 是 NT$${Math.round(ai).toLocaleString()}。`];
-  rep.push(rushLine());$("#eRep").innerHTML=rep.map(p=>`<p>${esc(p)}</p>`).join("");
+  rep.push(rushLine());$("#eRep").innerHTML=rep.map(p=>`<p>${esc(dayT(p))}</p>`).join("");
   ST.sum={money,acc,R:R.length,ovOk,ov:ov.length,missRel,rank,name,you,ai,human:humanTotal};
   makeCard(stats,rank,name);
   const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;if(Math.round(acc*100)>=b.acc){b.acc=Math.round(acc*100);b.rank=rank}store.set("wn_best",b);store.del("wn_save");
   document.querySelectorAll(".fly").forEach(f=>f.remove());if(ST.d.rt){ST.d.rushRes[ST.d.rt.key]=ST.d.rt.over?"late":"ok";ST.d.rt=null}document.body.classList.remove("tired","exhausted");$("#rushp").hidden=true;hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
 }
-function makeCard(stats,rank,name,o){o=o||{head:`夜班複判 · τ ${ST.d.tau.toFixed(2)}`,w:wById[ST.d.evIds[0]],cap:`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`};const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
+function makeCard(stats,rank,name,o){o=o||{head:`${ROLES[ST.role].day?"白班複判":"夜班複判"} · τ ${ST.d.tau.toFixed(2)}`,w:wById[ST.d.evIds[0]],cap:dayT(`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`)};const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
   x.fillStyle="#0d171d";x.fillRect(0,0,720,1280);const g=x.createRadialGradient(360,390,40,360,390,420);g.addColorStop(0,"#21414f");g.addColorStop(1,"#0d171d");x.fillStyle=g;x.fillRect(0,64,720,800);
   x.fillStyle="#ffc94a";x.fillRect(0,0,720,64);x.fillStyle="#2a1d00";x.font="700 26px 'Chakra Petch','Noto Sans TC',sans-serif";x.fillText(`${o.head} · ${new Date().toLocaleDateString("zh-TW")}`,32,42);
   const w=decode(o.w),R=220,c=2*R/64;for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const v=w._m[yy*64+xx];if(!v)continue;x.fillStyle=v===2?"#ff6b4a":"#2f5866";x.fillRect(360-R+xx*c+.5,390-R+yy*c+.5,c-1,c-1)}
