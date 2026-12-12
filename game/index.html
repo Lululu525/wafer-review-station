@@ -44,6 +44,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .namebox{display:flex;gap:10px;align-items:center;margin:4px 0 20px}
 .namebox input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:#0b151d;color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
+.best{margin-top:16px;font-size:14px;color:var(--mute)}.best b{color:var(--ink)}
 @media(max-width:820px){#title.on{grid-template-columns:1fr}#title .art{height:46vh;min-height:300px}#title .copy{padding:24px 18px}}
 </style>
 <section id="title" class="screen on">
@@ -53,7 +54,8 @@ h1,h2,h3{margin:0;line-height:1.1}
     <p>你是今晚值班的複判工程師。每一批晶圓進站，AI 會先判一次：有把握的自動放行，沒把握的送到你面前。你的判斷，決定問題會不會流到下一站。</p>
     <div class="namebox"><label for="nm" class="mute">你的名字</label><input id="nm" maxlength="12" placeholder="例如：Lulu"></div>
     <div class="shifts" id="shifts"></div>
-    <div class="row"><button class="btn" id="go">進廠上班</button><button class="btn ghost" id="toCodex">缺陷圖鑑</button></div>
+    <div class="row"><button class="btn" id="go">進廠上班</button><button class="btn ghost" id="toHelp">怎麼玩</button><button class="btn ghost" id="toCodex">缺陷圖鑑</button><button class="btn ghost sndBtn" aria-pressed="true">聲音：開</button></div>
+    <div class="best" id="best"></div>
     <p class="mute" style="font-size:13px;margin-top:22px">晶圓圖來自公開資料集 WM-811K 的測試集，AI 判定與信心為本專題 CNN 的實際輸出；廠區、人物與來電情節為虛構。</p>
   </div>
 </section>
@@ -111,11 +113,16 @@ h1,h2,h3{margin:0;line-height:1.1}
 .lotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:14px}
 .lotgrid canvas{width:100%;aspect-ratio:1;border-radius:8px;background:#0c1820;border:2px solid transparent;transition:border-color .3s}
 .lotgrid canvas.p{border-color:var(--pass)}.lotgrid canvas.q{border-color:var(--rev)}.lotgrid canvas.d{opacity:.45}
+.tip{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:#1d3442;border-left:4px solid var(--pass);font-size:14px}.tip.on{display:block}
+.banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(15,28,38,.92);border:2px solid var(--pass);border-radius:14px;padding:14px 26px;font-weight:700;font-size:22px;display:none;text-align:center}.banner.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.85);opacity:0}}
+.next{position:absolute;right:14px;bottom:72px;display:none}.next.on{display:block}
 .log{font-size:13px;color:var(--mute);margin-top:12px;max-height:120px;overflow:auto}
 @media(max-width:900px){#play .main{grid-template-columns:1fr}.stage{max-height:none}}
 </style>
 <section id="play" class="screen">
   <div class="top">
+    <button class="btn ghost" id="menuBtn" aria-label="暫停選單" style="min-height:40px;padding:4px 14px">❚❚ 選單</button>
     <span class="clock num" id="clk">22:00</span>
     <div class="kv">批次<b id="lotNo">1/6</b></div>
     <div class="kv">lot<b id="lotId">—</b></div>
@@ -127,7 +134,7 @@ h1,h2,h3{margin:0;line-height:1.1}
   </div>
   <div class="main">
     <div>
-      <div class="stage"><canvas id="big" width="640" height="640"></canvas><span class="tag" id="wid">等待晶圓進站…</span><div class="verdict" id="verdict"></div></div>
+      <div class="stage"><canvas id="big" width="640" height="640"></canvas><span class="tag" id="wid">等待晶圓進站…</span><div class="verdict" id="verdict"></div><div class="banner" id="banner"></div><button class="btn next" id="nextBtn">下一片 ▸</button></div>
     </div>
     <div class="card" style="padding:18px">
       <div class="row" style="justify-content:space-between;align-items:center"><h3 style="font-size:20px" id="phase">lot 進站中</h3><button class="btn ghost" id="camBtn" style="min-height:38px;padding:4px 14px;font-size:14px">AI 熱力圖（H）</button></div>
@@ -135,6 +142,7 @@ h1,h2,h3{margin:0;line-height:1.1}
       <div class="cls" id="cls"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="agree" style="flex:1">同意 AI（Enter）</button></div>
       <div class="lotgrid" id="lotgrid"></div>
+      <div class="tip" id="tip"></div>
       <div class="log" id="log"></div>
     </div>
   </div>
@@ -156,6 +164,39 @@ h1,h2,h3{margin:0;line-height:1.1}
   <div class="opts" id="callOpts"></div>
   <p id="callFb" style="margin:14px 0 0;min-height:1.5em"></p>
   <div class="row" style="margin-top:8px"><button class="btn" id="callOk" style="display:none">繼續值班</button></div>
+</div></div>
+
+<div class="modal" id="pause"><div class="card" style="border-color:var(--line)">
+  <h3 style="font-size:26px">暫停</h3><p class="mute" id="pauseInfo" style="margin:6px 0 0"></p>
+  <div class="opts" id="pauseOpts">
+    <button data-a="resume">▶ 繼續值班</button>
+    <button data-a="help">？ 怎麼玩</button>
+    <button data-a="sound" class="sndBtn" aria-pressed="true">聲音：開</button>
+    <button data-a="restart">↺ 重新開始這一班</button>
+    <button data-a="home">⌂ 回主頁</button>
+  </div>
+  <div id="confirmBox" style="display:none;margin-top:16px">
+    <p id="confirmQ" style="margin:0 0 10px"></p>
+    <div class="row"><button class="btn warn" id="confirmYes">確定</button><button class="btn ghost" id="confirmNo">取消</button></div>
+  </div>
+</div></div>
+<div class="modal" id="help"><div class="card" style="border-color:var(--line);max-width:640px">
+  <h3 style="font-size:26px">怎麼玩</h3>
+  <ol style="padding-left:22px;margin:12px 0 0;display:grid;gap:8px">
+    <li><b>設定門檻 τ</b>：AI 信心 ≥ τ 的晶圓直接放行，低於 τ 的送你複判。τ 越高越安全、但你要看越多片。</li>
+    <li><b>判斷缺陷</b>：看晶圓圖（灰藍＝良品 die、橘紅＝不良 die），按 1～9 選類別，或按 Enter 同意 AI 的第一名。</li>
+    <li><b>看熱力圖</b>：按 H 或右上「AI 熱力圖」，看 AI 是盯著哪裡做判斷的。</li>
+    <li><b>接電話</b>：缺陷集中的 lot 會有主管來電，選出最該先查的製程。</li>
+    <li><b>下班結算</b>：漏判（有缺陷卻判成 none）每片 NT$30,000，最貴；錯類 8,000、誤報 2,000。</li>
+  </ol>
+  <p class="mute" style="font-size:14px;margin:14px 0 0">鍵盤：1～9 選類別・Enter 同意 AI・H 熱力圖・空白鍵下一片・Esc 暫停選單</p>
+  <div class="row" style="margin-top:16px"><button class="btn" id="helpOk">知道了</button></div>
+</div></div>
+<div class="modal" id="brief"><div class="card" style="border-color:var(--pass)">
+  <div class="ring num" style="color:var(--pass)" id="briefT"></div>
+  <h3 style="font-size:24px" id="briefH"></h3>
+  <p id="briefP" style="margin:10px 0 0;color:#c7d6dc"></p>
+  <div class="row" style="margin-top:18px"><button class="btn" id="briefOk">開始接班</button><button class="btn ghost" id="briefBack">返回設定</button></div>
 </div></div>
 
 <style>
@@ -217,6 +258,17 @@ const SHIFTS=[{id:"early",t:"早",name:"早班・新人",sub:"4 批晶圓，邊�
 let DATA=null, S=null, shift=SHIFTS[1], camOn=false;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+let snd=store.get("wr_sound",true),AC=null;
+function sfx(t){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;
+  const f={ok:[660,990],no:[220,160],ring:[880,880],tick:[520,520],end:[523,784]}[t]||[440,440];o.type=t==="no"?"sawtooth":"sine";
+  o.frequency.setValueAtTime(f[0],n);o.frequency.linearRampToValueAtTime(f[1],n+(t==="ring"?.5:.15));g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(t==="tick"?.03:.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+(t==="ring"?.6:.25));
+  o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.65)}catch(e){}}
+function sndUI(){document.querySelectorAll(".sndBtn").forEach(b=>{b.textContent="聲音："+(snd?"開":"關");b.setAttribute("aria-pressed",snd)})}
+document.addEventListener("click",e=>{const b=e.target.closest(".sndBtn");if(!b)return;snd=!snd;store.set("wr_sound",snd);sndUI();sfx("tick")});
+function renderBest(){const b=store.get("wr_best",null);$("#best").innerHTML=b?`上過 <b>${b.n}</b> 班・最高複判正確率 <b>${b.acc}%</b>・最好的稱號 <b>${b.rank}</b>`:"第一次上班？先看「怎麼玩」，再選早班熱身。"}
+function openModal(id){document.getElementById(id).classList.add("on");const f=document.querySelector("#"+id+" button");f&&f.focus()}
+function closeModal(id){document.getElementById(id).classList.remove("on")}
+function anyModal(){return [...document.querySelectorAll(".modal")].some(m=>m.classList.contains("on"))}
 function decode(w){
   if(w._m) return w;
   const b=atob(w.m), m=new Uint8Array(4096);
@@ -264,7 +316,7 @@ function titleLoop(){
   if($("#title").classList.contains("on")) requestAnimationFrame(titleLoop);
 }
 setInterval(()=>{const d=new Date();$("#clockT").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")},1000);
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);if(id==="title")requestAnimationFrame(titleLoop)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);if(id==="title"){renderBest();requestAnimationFrame(titleLoop)}}
 
 /* ---------- setup ---------- */
 function allWafers(){return DATA.lots.flatMap(l=>l.w.map(decode))}
@@ -293,7 +345,12 @@ function startShift(){
   S={tau,nf,plan,li:0,qi:0,queue:[],min:shift.start*60,reviews:[],autos:[],calls:[],cost:0,name:($("#nm").value.trim()||"值班工程師").slice(0,12),date:new Date()};
   store.set("wr_name",$("#nm").value.trim());
   $("#tauShow").textContent=tau.toFixed(2);$("#log").innerHTML="";
-  show("play");nextLot();
+  show("play");$("#lotgrid").innerHTML="";$("#aiBox").innerHTML="";$("#cls").innerHTML="";$("#tip").className="tip";$("#big").getContext("2d").clearRect(0,0,640,640);$("#wid").textContent="等待交班…";hud();
+  const note={early:"今天是你第一次獨立上早班。前輩留言：「AI 很有把握的會自己放行，送到你這邊的都是它拿不定主意的，慢慢看沒關係。」",
+              night:"交班留言：「晚上 Loc 和 Edge-Loc 比較多，AI 常常分不清楚；良率看板如果跳警示，主管會直接打給你。」",
+              oncall:"交班留言：「今晚機台狀況不穩，可能會有好幾通電話。記得：漏判最貴，拿不定主意就不要輕易判成 none。」"}[shift.id];
+  $("#briefT").textContent=`${hhmm(shift.start*60)} 交班・${shift.name}`;$("#briefH").textContent=`${S.name}，今晚有 ${S.plan.length} 批晶圓要過站`;
+  $("#briefP").textContent=note+`　門檻 τ＝${S.tau.toFixed(2)}${S.nf?"，Near-full 一律送你":""}。`;openModal("brief");
 }
 function hhmm(m){m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function hud(){
@@ -308,21 +365,26 @@ function nextLot(){
   const big=$("#big");big.getContext("2d").clearRect(0,0,640,640);$("#wid").textContent=`lot ${L.lot}・${L.ws.length} 片`;
   $("#lotgrid").innerHTML=L.ws.map((w,i)=>`<canvas width="64" height="64" data-i="${i}"></canvas>`).join("");
   const cvs=[...$("#lotgrid").children];cvs.forEach((cv,i)=>draw(cv,L.ws[i]));
-  hud();let k=0;
+  hud();let k=0;const mine=S;
+  const bn=$("#banner");bn.textContent=`${L.lot} 進站・${L.ws.length} 片`;bn.classList.add("on");sfx("tick");setTimeout(()=>bn.classList.remove("on"),900);
+  if(shift.id==="early"&&S.li===0)tipShow("AI 正在初判：綠框是信心夠高、自動放行的晶圓；橘框是沒把握、等一下要你看的。");
   const step=()=>{
+    if(S!==mine)return; if(S.paused){setTimeout(step,200);return}
     if(k>=L.ws.length){
       $("#phase").textContent=S.queue.length?`複判佇列：${S.queue.length} 片`:"這批 AI 全部放行";log(`${L.lot}：AI 放行 ${L.ws.length-S.queue.length} 片、送複判 ${S.queue.length} 片`);
-      setBusy(false);S.queue.length?showWafer():setTimeout(endLot,700);return;
+      if(S.queue.length)setBusy(false);S.queue.length?showWafer():setTimeout(()=>{if(S===mine)endLot()},900);return;
     }
     const w=L.ws[k],toQ=w.conf<S.tau||(S.nf&&w.pred===6);
     cvs[k].classList.add(toQ?"q":"p");
     if(toQ) S.queue.push(k); else S.autos.push({w,lot:L.lot});
     k++;S.min+=0.4;hud();setTimeout(step,matchMedia("(prefers-reduced-motion: reduce)").matches?0:90);
   };
-  setTimeout(step,350);
+  setTimeout(step,1000);
 }
+function tipShow(t){const e=$("#tip");e.textContent="💡 "+t;e.className="tip on"}
+function tipHide(){$("#tip").className="tip"}
 function setBusy(b){$("#agree").disabled=b;$("#camBtn").disabled=b;document.querySelectorAll("#cls button").forEach(x=>x.disabled=b)}
-function cur(){const L=S.plan[S.li];return L.ws[S.queue[S.qi]]}
+function cur(){const L=S&&S.plan[S.li];return L&&S.qi<S.queue.length?L.ws[S.queue[S.qi]]:null}
 function showWafer(){
   const w=cur(),L=S.plan[S.li];$("#verdict").className="verdict";
   draw($("#big"),w,camOn);$("#wid").textContent=`${w.id}・佇列 ${S.qi+1}/${S.queue.length}`;
@@ -331,10 +393,11 @@ function showWafer(){
   $("#phase").textContent="AI 沒把握，請你判斷";
   $("#aiBox").innerHTML=`<div class="mute" style="font-size:14px">送來原因：${why}</div>`+w.p.map(([k,p])=>`<div class="r"><span>${C[k]}</span><i><b style="width:${(p*100).toFixed(1)}%;${k===w.pred?"":"background:#5c7f8c"}"></b></i><span class="num">${(p*100).toFixed(0)}%</span></div>`).join("");
   $("#cls").innerHTML=C.map((c,i)=>`<button data-k="${i}" class="${i===w.pred?"ai1":""}"><kbd>${i+1}</kbd>${c}</button>`).join("");
-  S.locked=false;
+  S.locked=false;$("#nextBtn").classList.remove("on");
+  if(shift.id==="early"){const n=S.reviews.length;if(n===0)tipShow("看晶圓圖上橘紅色不良 die 的分布：集中在中間是 Center、沿邊一圈是 Edge-Ring、零星散布多半是 none。按數字鍵選類別，或 Enter 同意 AI。");else if(n===2)tipShow("拿不定主意時按 H 看熱力圖：越紅的地方是 AI 越在意的位置。");else if(n===4)tipHide()}
 }
 function decide(k){
-  if(!S||S.locked||$("#agree").disabled)return;S.locked=true;
+  if(!S||S.locked||$("#agree").disabled||!cur())return;S.locked=true;
   const w=cur(),ok=k===w.y;let c=COST.labor;
   if(!ok){c+= (w.y!==0&&k===0)?COST.miss:(w.y===0?COST.false:COST.wrong)}
   S.cost+=Math.round(c);S.min+=20/60*3;
@@ -342,9 +405,11 @@ function decide(k){
   if(ok){const seen=store.get("wr_seen",{});seen[C[w.y]]=(seen[C[w.y]]||0)+1;store.set("wr_seen",seen)}
   const v=$("#verdict");v.className="verdict "+(ok?"ok":"no");
   v.textContent=ok?`✔ 判對了：${C[w.y]}`+(k!==w.pred?"（你推翻了 AI，而且推翻得對）":""):`✖ 標準答案是 ${C[w.y]}，你判成 ${C[k]}`+(w.y!==0&&k===0?"：漏判，問題流到下一站了":"");
-  hud();setBusy(true);
-  setTimeout(()=>{S.qi++;setBusy(false);if(S.qi<S.queue.length)showWafer();else endLot()},ok?650:1500);
+  hud();setBusy(true);sfx(ok?"ok":"no");
+  if(ok){const mine=S;setTimeout(()=>{if(S===mine&&!S.paused)advance();else if(S===mine)S.pendingAdv=true},700)}
+  else {$("#nextBtn").classList.add("on");$("#nextBtn").focus()}
 }
+function advance(){if(!S||!S.locked)return;$("#nextBtn").classList.remove("on");S.pendingAdv=false;S.qi++;setBusy(false);if(S.qi<S.queue.length)showWafer();else endLot()}
 function endLot(){
   const L=S.plan[S.li];S.min=Math.max(S.min,(shift.start*60)+(S.li+1)*60*(8/S.plan.length));
   if(L.call) return phoneCall(L);
@@ -358,7 +423,7 @@ function phoneCall(L){
   $("#callQ").textContent=`「${L.lot} 這批有 ${cnt[top]} 片 ${C[top]}，你覺得先查哪裡？」`;
   $("#callSub").textContent="良率看板跳出警示，值班主管打來問你的建議。";
   $("#callOpts").innerHTML=opts.map(k=>`<button data-k="${k}">${HINT[C[k]]}</button>`).join("");
-  $("#callFb").textContent="";$("#callOk").style.display="none";$("#call").classList.add("on");
+  $("#callFb").textContent="";$("#callOk").style.display="none";$("#call").classList.add("on");sfx("ring");if(shift.id==="early")tipShow("主管來電時，回想圖鑑裡每種圖樣常見的追查方向。");
   $("#callOpts").onclick=e=>{const b=e.target.closest("button");if(!b||$("#callOk").style.display!=="none")return;
     const k=+b.dataset.k,ok=k===top;b.classList.add(ok?"right":"wrong");
     if(!ok)[...$("#callOpts").children].find(x=>+x.dataset.k===top).classList.add("right");
@@ -366,13 +431,32 @@ function phoneCall(L){
     $("#callOk").style.display="";$("#callOk").focus()};
 }
 $("#callOk").addEventListener("click",()=>{$("#call").classList.remove("on");S.li++;nextLot()});
+$("#briefOk").addEventListener("click",()=>{closeModal("brief");sfx("tick");nextLot()});
+$("#briefBack").addEventListener("click",()=>{closeModal("brief");S=null;preview();show("setup")});
+function pauseOpen(){if(!S||!$("#play").classList.contains("on"))return;S.paused=true;$("#confirmBox").style.display="none";$("#pauseOpts").style.display="";
+  $("#pauseInfo").textContent=`${shift.name}・第 ${Math.min(S.li+1,S.plan.length)}/${S.plan.length} 批・已複判 ${S.reviews.length} 片`;openModal("pause")}
+function pauseClose(){closeModal("pause");if(S){S.paused=false;if(S.pendingAdv)advance()}}
+let pendingAct=null;
+$("#menuBtn").addEventListener("click",pauseOpen);
+$("#pauseOpts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+  if(a==="resume")pauseClose();
+  else if(a==="help"){closeModal("pause");helpFrom="pause";openModal("help")}
+  else if(a==="restart"||a==="home"){pendingAct=a;$("#confirmQ").textContent=a==="home"?"回主頁的話，這一班的進度不會保存。確定要離開嗎？":"重新開始會清掉這一班的進度，用同樣的設定重來。確定嗎？";$("#pauseOpts").style.display="none";$("#confirmBox").style.display="";$("#confirmYes").focus()}});
+$("#confirmNo").addEventListener("click",()=>{$("#confirmBox").style.display="none";$("#pauseOpts").style.display=""});
+$("#confirmYes").addEventListener("click",()=>{closeModal("pause");closeModal("call");const a=pendingAct;S=null;if(a==="home")show("title");else startShift()});
+let helpFrom="title";
+$("#toHelp").addEventListener("click",()=>{helpFrom="title";openModal("help")});
+$("#helpOk").addEventListener("click",()=>{closeModal("help");if(helpFrom==="pause")openModal("pause")});
+$("#nextBtn").addEventListener("click",()=>advance());
 $("#cls").addEventListener("click",e=>{const b=e.target.closest("button");if(b)decide(+b.dataset.k)});
-$("#agree").addEventListener("click",()=>{if(S)decide(cur().pred)});
-$("#camBtn").addEventListener("click",()=>{camOn=!camOn;$("#camBtn").style.borderColor=camOn?"var(--pass)":"";if(S&&S.queue.length&&S.qi<S.queue.length)draw($("#big"),cur(),camOn)});
+$("#agree").addEventListener("click",()=>{const w=cur();if(w)decide(w.pred)});
+$("#camBtn").addEventListener("click",()=>{camOn=!camOn;$("#camBtn").style.borderColor=camOn?"var(--pass)":"";if(cur())draw($("#big"),cur(),camOn)});
 document.addEventListener("keydown",e=>{
-  if(!$("#play").classList.contains("on")||$("#call").classList.contains("on")||e.target.tagName==="INPUT")return;
+  if(e.key==="Escape"){if($("#help").classList.contains("on")){$("#helpOk").click()}else if($("#pause").classList.contains("on")){pauseClose()}else if($("#play").classList.contains("on")&&!anyModal()){pauseOpen()}else if($("#codex").classList.contains("on")){$("#codexBack").click()}else if($("#setup").classList.contains("on")){show("title")}return}
+  if(!$("#play").classList.contains("on")||anyModal()||e.target.tagName==="INPUT")return;
+  if((e.key===" "||e.key==="Enter")&&$("#nextBtn").classList.contains("on")){advance();e.preventDefault();return}
   if(e.key>="1"&&e.key<="9"){decide(+e.key-1);e.preventDefault()}
-  else if(e.key==="Enter"){if(S&&!$("#agree").disabled)decide(cur().pred);e.preventDefault()}
+  else if(e.key==="Enter"){const w=cur();if(w&&!$("#agree").disabled)decide(w.pred);e.preventDefault()}
   else if(e.key==="h"||e.key==="H")$("#camBtn").click();
 });
 
@@ -398,6 +482,8 @@ function finish(){
   $("#miss").innerHTML=autoErr.slice(0,12).map((a,i)=>`<figure><canvas width="64" height="64" data-m="${i}"></canvas>AI：${C[a.w.pred]}（${(a.w.conf*100).toFixed(0)}%）<br>答案：${C[a.w.y]}</figure>`).join("")||`<p class="mute">門檻設得夠保守，或是今晚運氣好。</p>`;
   [...$("#miss").querySelectorAll("canvas")].forEach(cv=>draw(cv,autoErr[+cv.dataset.m].w));
   S.summary={acc,aiRevAcc,ov:ov.length,ovOk,auto:A.length,autoErr:autoErr.length,autoMiss:autoMiss.length,youCost,aiCost,rank,callOk,calls:S.calls.length,n:all.length,rev:R.length};
+  const b=store.get("wr_best",{n:0,acc:0,rank:"—"});b.n++;const a=Math.round(acc*100);if(a>=b.acc){b.acc=a;b.rank=rank}store.set("wr_best",b);
+  $("#endSub").textContent+=`　（累計上班 ${b.n} 次，最佳正確率 ${b.acc}%）`;sfx("end");
   makeCard();show("end");
 }
 function makeCard(){
@@ -433,7 +519,7 @@ $("#start").addEventListener("click",startShift);
 $("#again").addEventListener("click",()=>{preview();show("setup")});
 $("#home").addEventListener("click",()=>show("title"));
 
-$("#go").textContent="載入晶圓中…";
+sndUI();renderBest();$("#go").textContent="載入晶圓中…";
 fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;const ev=d.lots.filter(l=>l.kind==="event");const L=ev[Math.floor(Math.random()*ev.length)];titleW=decode(L.w.find(w=>w.y!==0)||L.w[0]);$("#go").textContent="進廠上班";requestAnimationFrame(titleLoop)})
  .catch(()=>{$("#go").textContent="晶圓資料載入失敗，請重新整理"});
 }
