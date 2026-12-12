@@ -70,7 +70,7 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .tcard .time{font:700 64px "Chakra Petch",monospace;color:var(--led);letter-spacing:.04em}
 .tcard h2{font-size:34px;font-weight:900;margin-top:6px}
 .tcard p{color:#b3c4cb;margin-top:8px}
-.tcard.on{animation:tc 2.4s ease forwards}@keyframes tc{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.tcard.on{animation:tc 3.3s ease forwards}@keyframes tc{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .ring{position:fixed;z-index:7;top:110px;right:16px;width:min(340px,calc(100% - 32px));background:#08131a;color:#e6eff2;border:2px solid var(--led);border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:shake .5s ease 3}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .ring .r1{font:600 12px "Chakra Petch",monospace;color:var(--led);letter-spacing:.08em}
@@ -86,6 +86,13 @@ kbd{font:600 11px "Chakra Petch",monospace;padding:0 5px;border:1px solid curren
 .rushp b{font:700 24px "Chakra Petch",monospace;letter-spacing:.03em}.rushp span{font-size:12.5px;line-height:1.3;max-width:13em}
 .rushp.hot{background:#3a0d0a;color:#ff8a7a;border-color:#ff4a3a;animation:blinkb .6s ease infinite}@keyframes blinkb{50%{border-color:#ffc94a}}.rushp.over{background:#3a0d0a;color:#ff8a7a;border-color:#ff4a3a}
 @media(max-width:900px){.rushp span{max-width:8em;font-size:11px}}@media(max-width:560px){.rushp{top:auto;bottom:8px;left:8px;transform:none;padding:4px 10px}.rushp b{font-size:18px}.rushp span{font-size:10.5px;max-width:9em}}
+.sta{display:flex;flex-direction:column;gap:3px;width:110px;flex:none;margin-left:6px}.sta i{display:block;height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}.sta i b{display:block;height:100%;background:var(--ok);transition:width .4s}.sta span{font-size:11px;color:var(--muted);line-height:1}
+.sta.low i b{background:var(--warn)}.sta.crit i b{background:var(--bad)}.sta.crit span{color:var(--bad);font-weight:700}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}
+body.tired #vig{opacity:.7}body.exhausted #vig{opacity:1;animation:blinkv 4s ease-in-out infinite}@keyframes blinkv{0%,88%,100%{opacity:1}93%{opacity:.2}}
+body.tired .stage canvas{filter:blur(1px)}body.exhausted .stage canvas{filter:blur(2px)}
+.scn{display:block;width:100%;max-width:520px;margin:0 auto 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}.ring .scn{margin:8px 0 6px;border-radius:10px}
+@media(max-width:560px){.sta{width:52px;margin-left:2px}.sta span{font-size:9.5px}}
 .toast{position:fixed;z-index:7;top:116px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px}
 
 .panel{position:fixed;z-index:7;inset:66px 10px 10px;margin:0 auto;max-width:1100px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
@@ -164,6 +171,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
 
 <header class="hud" id="hud" hidden>
   <div><div class="clk mono" id="clk">22:00</div><div class="note" id="note"></div></div>
+  <div class="sta" id="sta" title="體力：低於 30% 看東西會模糊，低於 20% 一定要先去喝咖啡"><i><b id="staB" style="width:100%"></b></i><span id="staT">體力 100%</span></div>
   <span class="chip" id="chip" hidden>DRY-07 停機</span>
   <div class="money" id="money" title="時薪 NT$196 照上班時數累積；出錯會扣薪"><b id="mny">NT$0</b><span>今天薪水・時薪 196</span></div>
   <div class="meters"><button class="btn btn-g snd" type="button" aria-pressed="true">聲音：開</button><button class="btn btn-g" id="codexHud" type="button">圖鑑</button><button class="btn btn-g" id="homeHud" type="button">主頁</button></div>
@@ -247,6 +255,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
 <div class="tcard" id="tcard" hidden></div>
 <div class="ring" id="ring" hidden></div>
 <div class="toast" id="toast" hidden></div>
+<div id="vig"></div>
 <div class="rushp" id="rushp" hidden role="timer" aria-live="off"><b id="rushT">0:00</b><span id="rushL"></span></div>
 
 <section class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
@@ -350,6 +359,31 @@ function charge(amt,label,anchor,delay,pay){if(!amt&&!pay)return;const loss=-Mat
 function flyMoney(amt,label,anchor,loss){if($("#hud").hidden)return;moneyUI();const mEl=$("#money");mEl.classList.remove("hit");void mEl.offsetWidth;if(amt<0)mEl.classList.add("hit");const f=document.createElement("div");f.className="fly"+(amt>0?" plus":"");f.innerHTML=`扣薪 ${fmt(-amt)}<small>${esc(label)}${loss?`・公司損失 ${fmt(loss)}`:""}</small>`;let x=innerWidth/2,y=innerHeight*.42;if(anchor){const r=anchor.getBoundingClientRect();x=r.left+r.width/2;y=r.top+Math.min(r.height/2,120)}f.style.left=x+"px";f.style.top=(y-20+(charge.n=(charge.n||0)+1)%3*44)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}
 function workMin(){return Math.max(0,Math.round(ST.clock-(ST.d.start==null?ST.clock:ST.d.start)))}
 function hrs(m){return `${Math.floor(m/60)} 小時 ${String(m%60).padStart(2,"0")} 分`}
+/* 場景插圖：本專題自己畫的扁平風 SVG */
+function SCN(k){const sky={bed:"#0b1530",room:"#16303c",alarm:"#2a0f12",coffee:"#2b2118",food:"#2a2219",micro:"#14262e",dawn:"#f3a35b",test:"#14262e",office:"#1c2a3a",phone:"#0f1d26",truck:"#f1b06a"}[k]||"#16303c";let g="";
+  const wafer=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3d6b78"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#9fd8c8" stroke-width="1.5"/>${c?`<path d="M${x-r*.7} ${y-r*.2} L${x+r*.6} ${y+r*.35}" stroke="#ff6b4a" stroke-width="2.5" stroke-linecap="round"/>`:""}`;
+  if(k==="bed")g=`<rect x="200" y="18" width="70" height="50" rx="4" fill="#1b2a4a"/><circle cx="246" cy="36" r="9" fill="#f4e6b0"/><circle cx="250" cy="33" r="8" fill="#1b2a4a"/><rect x="20" y="88" width="200" height="40" rx="8" fill="#2c3d66"/><rect x="20" y="78" width="60" height="22" rx="8" fill="#e8eef6"/><rect x="236" y="96" width="60" height="32" rx="3" fill="#3a2c22"/><rect x="256" y="84" width="14" height="22" rx="3" fill="#cfe9ff"/><rect x="258" y="87" width="10" height="14" rx="1" fill="#7fe3c8" class="pulse"/><circle cx="263" cy="78" r="16" fill="none" stroke="#7fe3c8" stroke-width="2" opacity=".5" class="pulse"/>`;
+  else if(k==="room"||k==="test")g=`<rect x="0" y="100" width="320" height="50" fill="#1d323d"/><rect x="30" y="40" width="90" height="56" rx="4" fill="#08131a" stroke="#3b5866"/><rect x="40" y="70" width="10" height="20" fill="#3fd0a8"/><rect x="56" y="62" width="10" height="28" fill="#3fd0a8"/><rect x="72" y="66" width="10" height="24" fill="#3fd0a8"/><rect x="88" y="58" width="10" height="32" fill="#3fd0a8"/>${k==="test"?`<rect x="160" y="30" width="120" height="90" rx="6" fill="#c9d4d9"/><rect x="175" y="45" width="90" height="34" rx="3" fill="#0d1b22"/>${wafer(220,100,18)}<path d="M220 82 v8" stroke="#ffc94a" stroke-width="3"/><text x="182" y="66" font-size="11" fill="#58c483" font-family="monospace">PROBE 3/4</text>`:`<rect x="160" y="60" width="130" height="10" fill="#5a4535"/><rect x="170" y="30" width="50" height="30" rx="3" fill="#0d1b22" stroke="#3fd0a8"/>${wafer(195,45,11)}<rect x="230" y="30" width="50" height="30" rx="3" fill="#0d1b22" stroke="#3b5866"/>`}`;
+  else if(k==="alarm")g=`<rect x="0" y="105" width="320" height="45" fill="#2a1416"/><rect x="110" y="20" width="100" height="90" rx="6" fill="#c9d4d9"/><rect x="122" y="34" width="76" height="28" rx="3" fill="#0d1b22"/><text x="128" y="53" font-size="12" fill="#ff4a3a" font-family="monospace">CH-2 FAULT</text><rect x="222" y="14" width="10" height="50" fill="#333"/><circle cx="227" cy="22" r="7" fill="#ff4a3a" class="pulse"/><circle cx="227" cy="160" r="150" fill="#ff4a3a" opacity=".12" class="pulse"/>`;
+  else if(k==="coffee")g=`<rect x="0" y="110" width="320" height="40" fill="#3a2c22"/><rect x="120" y="20" width="80" height="92" rx="8" fill="#222"/><rect x="132" y="32" width="56" height="20" rx="3" fill="#0d1b22"/><text x="138" y="46" font-size="10" fill="#ffc94a" font-family="monospace">BREWING</text><rect x="146" y="80" width="28" height="28" rx="3" fill="#f2efe9"/><path d="M152 74 q4-8 0-14 M160 74 q4-8 0-14 M168 74 q4-8 0-14" stroke="#ddd" stroke-width="2" fill="none" class="pulse"/>`;
+  else if(k==="food")g=`<rect x="0" y="95" width="320" height="55" fill="#5a4535"/><rect x="70" y="70" width="80" height="40" rx="4" fill="#c33"/><rect x="76" y="76" width="68" height="28" rx="2" fill="#f4e7c7"/><circle cx="92" cy="90" r="7" fill="#c97b3b"/><rect x="106" y="84" width="30" height="12" rx="3" fill="#6fae4e"/><rect x="170" y="70" width="80" height="40" rx="4" fill="#c33"/><rect x="176" y="76" width="68" height="28" rx="2" fill="#f4e7c7"/><path d="M262 60 l30 40 M270 58 l30 40" stroke="#c9a46a" stroke-width="3"/><path d="M100 60 q4-8 0-14 M200 60 q4-8 0-14" stroke="#ddd" stroke-width="2" fill="none"/>`;
+  else if(k==="micro")g=`<rect x="0" y="112" width="320" height="38" fill="#1d323d"/><rect x="60" y="100" width="90" height="14" rx="3" fill="#ddd"/><rect x="96" y="30" width="16" height="72" rx="4" fill="#ccc"/><rect x="86" y="24" width="36" height="16" rx="4" fill="#aaa"/><rect x="74" y="88" width="60" height="8" fill="#888"/>${wafer(230,70,40,1)}<circle cx="230" cy="70" r="44" fill="none" stroke="#ffc94a" stroke-width="2" stroke-dasharray="4 4"/>`;
+  else if(k==="dawn"||k==="truck")g=`<circle cx="250" cy="96" r="30" fill="#ffd27a"/><rect x="0" y="96" width="320" height="54" fill="#3a3550"/><rect x="20" y="50" width="120" height="50" fill="#4a4566"/><rect x="40" y="36" width="30" height="20" fill="#4a4566"/><rect x="100" y="28" width="10" height="28" fill="#4a4566"/>${[0,1,2,3].map(i=>`<rect x="${30+i*26}" y="64" width="14" height="10" fill="#ffd27a" opacity=".7"/>`).join("")}${k==="truck"?`<rect x="170" y="88" width="90" height="38" rx="3" fill="#e6eff2"/><rect x="260" y="98" width="34" height="28" rx="4" fill="#3fd0a8"/><circle cx="192" cy="128" r="8" fill="#222"/><circle cx="274" cy="128" r="8" fill="#222"/><text x="182" y="112" font-size="12" fill="#0f7a63" font-weight="700">SHIP 06:30</text>`:""}`;
+  else if(k==="office")g=`<rect x="0" y="105" width="320" height="45" fill="#2a3a4c"/><rect x="40" y="40" width="110" height="70" rx="6" fill="#0d1b22" stroke="#3b5866"/><rect x="52" y="52" width="60" height="6" fill="#3fd0a8"/><rect x="52" y="64" width="80" height="6" fill="#3b5866"/><rect x="52" y="76" width="70" height="6" fill="#3b5866"/><path d="M200 70 a32 32 0 0 1 64 0" stroke="#e6eff2" stroke-width="7" fill="none"/><rect x="194" y="66" width="14" height="24" rx="5" fill="#e6eff2"/><rect x="256" y="66" width="14" height="24" rx="5" fill="#e6eff2"/><rect x="210" y="20" width="80" height="26" rx="10" fill="#b0477a"/><text x="220" y="37" font-size="11" fill="#fff">貨會到嗎？</text>`;
+  else if(k==="phone")g=`<rect x="120" y="14" width="80" height="128" rx="12" fill="#222"/><rect x="128" y="26" width="64" height="104" rx="4" fill="#e6eff2"/>${wafer(160,62,22)}<rect x="134" y="94" width="52" height="24" rx="8" fill="#7a5cc7"/><text x="140" y="110" font-size="10" fill="#fff">這片怪怪的</text>`;
+  return `<svg class="scn" viewBox="0 0 320 150" role="img" aria-label="場景插圖"><rect width="320" height="150" fill="${sky}"/>${g}</svg>`}
+/* 體力：時間會慢慢消耗，每複判一片也會累 */
+const STA_LOW=30,STA_CRIT=20;
+function staTick(){const d=ST.clock-(ST.d.lastClk==null?ST.clock:ST.d.lastClk);ST.d.lastClk=ST.clock;if(d>0)staAdd(-d*.13)}
+function staAdd(v){const old=ST.d.sta;ST.d.sta=Math.max(0,Math.min(100,old+v));ST.d.staMin=Math.min(ST.d.staMin==null?100:ST.d.staMin,ST.d.sta);
+  if(old>=STA_LOW&&ST.d.sta<STA_LOW)toast(`體力剩 ${Math.round(ST.d.sta)}%：眼睛開始花了，找空去喝杯咖啡`);if(old>=STA_CRIT&&ST.d.sta<STA_CRIT)toast(`體力剩 ${Math.round(ST.d.sta)}%：一定要先去喝咖啡，不然沒辦法繼續工作`);staUI();if(!busy&&!$("#guide").hidden)showGuide()}
+function staUI(){if(!ST)return;const v=Math.round(ST.d.sta);$("#staB").style.width=v+"%";$("#staT").textContent=`體力 ${v}%`;$("#sta").classList.toggle("low",v<STA_LOW);$("#sta").classList.toggle("crit",v<STA_CRIT);
+  document.body.classList.toggle("tired",!$("#room").hidden&&v<STA_LOW&&v>=STA_CRIT);document.body.classList.toggle("exhausted",!$("#room").hidden&&v<STA_CRIT)}
+const tooTired=()=>ST&&ST.d.sta<STA_CRIT;
+function coffeeTalk(){const n=ST.d.cups||0;
+  if(n>=3){ST.clock+=5;hud();staAdd(15);return [["sys","你已經喝了三杯，心跳有點快。你改去洗手間洗把臉，冷水讓你清醒了一點。"],["sys","（體力 +15）"]]}
+  ST.d.cups=n+1;ST.d.coffee=1;charge(0,"一杯美式（自己付）",null,0,35);ST.clock+=5;hud();staAdd(35);
+  return [["sys",n===0?"你投了 35 元，按下咖啡機。機器嗡嗡響了二十秒，給你一杯不太燙的美式。":n===1?"第二杯。這台咖啡機你已經很熟了。":"第三杯。你告訴自己這是今晚最後一杯。"],["sys",`（體力 +35，現在 ${Math.round(ST.d.sta)}%）`]]}
 /* 催貨倒數：真實秒數；圖鑑、暫停、主頁時暫停 */
 function rushStart(key,sec,label){if(ST.d.rushRes[key])return;ST.d.rt={key,ms:sec*1000,label,over:false};save();rushUI()}
 function rushStop(key){const t=ST.d.rt;if(!t||t.key!==key)return;ST.d.rushRes[key]=t.over?"late":"ok";if(!t.over)toast(`趕上了！「${t.label}」還剩 ${Math.ceil(t.ms/1000)} 秒`);ST.d.rt=null;save();rushUI()}
@@ -357,7 +391,7 @@ function rushUI(){const t=ST&&ST.d.rt,el=$("#rushp");if(!t||$("#room").hidden){e
   $("#rushT").textContent=t.over?"逾時":`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;$("#rushL").textContent=t.label;el.classList.toggle("hot",!t.over&&sec<=20);el.classList.toggle("over",t.over)}
 setInterval(()=>{const t=ST&&ST.d.rt;if(!t||$("#room").hidden||!$("#codex").hidden||!$("#sys").hidden||!$("#tcard").hidden)return rushUI();
   t.ms-=250;if(t.ms<=0&&!t.over){t.over=true;charge(-10000,`催貨逾時：${t.label}`);sfx("no");toast("對方又打來催了：怎麼還沒好？")}rushUI();if(Math.round(t.ms)%5000===0)save();if(!t.over&&t.ms<=10000&&Math.round(t.ms)%1000===0)sfx("blip")},250);
-function hud(){moneyUI();$("#clk").textContent=hhmm(ST.clock);$("#note").textContent=`上班 ${Math.floor(workMin()/60)}h${String(workMin()%60).padStart(2,"0")}m・`+(ST.seg?SEGS[ST.seg].name+(ST.d.tau?`・門檻 τ ${ST.d.tau.toFixed(2)}`:""):"")}
+function hud(){if(ST.d.sta!=null){staTick();staUI()}moneyUI();$("#clk").textContent=hhmm(ST.clock);$("#note").textContent=`上班 ${Math.floor(workMin()/60)}h${String(workMin()%60).padStart(2,"0")}m・`+(ST.seg?SEGS[ST.seg].name+(ST.d.tau?`・門檻 τ ${ST.d.tau.toFixed(2)}`:""):"")}
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
 function termify(t){let h=esc(t);for(const [k] of GLOSS){const re=new RegExp("(?<![A-Za-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z0-9])");if(re.test(h))h=h.replace(re,`<button class="term" type="button" data-t="${esc(k)}">${esc(k)}</button>`)}return h}
 document.addEventListener("click",e=>{const t=e.target.closest(".term");if(!t)return;e.stopPropagation();const g=GLOSS.find(x=>x[0]===t.dataset.t);if(!g)return;const tip=$("#tip");tip.innerHTML=`<b>${esc(g[0])}</b>${esc(g[1])}`;tip.hidden=false;clearTimeout(tip.h);tip.h=setTimeout(()=>tip.hidden=true,5000)},true);
@@ -380,8 +414,8 @@ function say(lines,done,opts={}){
   const adv=()=>{if(say.skip())return;sfx("blip");if(i<lines.length-1){i++;show()}else{d.hidden=true;d.onclick=null;busy=false;say.adv=null;done&&done()}};
   show();
 }
-function ring(title,sub,btn,cb){sfx("ring");const r=$("#ring");let k=1;const N=8;
-  const draw=()=>{r.innerHTML=`<div class="r1">☎ ${k>N?"MISSED":"INCOMING"} · ${hhmm(ST.clock)}</div><h3>${esc(title)}</h3><p>${k>N?"未接來電。對方一定還在等，快回撥。":esc(sub)}</p><div class="rbar">${Array.from({length:N},(_,j)=>`<i class="${j<Math.min(k,N)?"on":""}"></i>`).join("")}</div><p class="fine" style="color:#93a9b2">${k>N?"響了 8 聲都沒接":`響了第 ${k} 聲`}</p><button class="btn" type="button" id="rBtn">${k>N?"回撥":esc(btn)}</button>`;
+function ring(title,sub,btn,cb,img){sfx("ring");const r=$("#ring");let k=1;const N=8;
+  const draw=()=>{r.innerHTML=`<div class="r1">☎ ${k>N?"MISSED":"INCOMING"} · ${hhmm(ST.clock)}</div><h3>${esc(title)}</h3>${img?SCN(img):""}<p>${k>N?"未接來電。對方一定還在等，快回撥。":esc(sub)}</p><div class="rbar">${Array.from({length:N},(_,j)=>`<i class="${j<Math.min(k,N)?"on":""}"></i>`).join("")}</div><p class="fine" style="color:#93a9b2">${k>N?"響了 8 聲都沒接":`響了第 ${k} 聲`}</p><button class="btn" type="button" id="rBtn">${k>N?"回撥":esc(btn)}</button>`;
     $("#rBtn").onclick=()=>{clearInterval(ring.iv);r.hidden=true;busy=false;const missed=k>N;if(missed){ST.d.missed=(ST.d.missed||0)+1;charge(-1000,"電話沒接，產線多等了幾分鐘")}cb(missed)};$("#rBtn").focus({preventScroll:true})};
   r.hidden=false;hideGuide();busy=true;draw();
   clearInterval(ring.iv);ring.iv=setInterval(()=>{k++;if(k<=N)sfx("ring");draw();if(k>N)clearInterval(ring.iv)},1600)}
@@ -395,12 +429,14 @@ function setTarget(id){G3&&G3.mark(id);document.querySelectorAll(".hot").forEach
   const P=PLACES[id];bang.setAttribute("x",P.xy[0]-9);bang.setAttribute("y",P.xy[1]);bang.setAttribute("opacity",1);const el=document.getElementById("h-"+(id==="early"?"senior":id));el&&el.classList.add("on");panTo(P.xy[0])}
 function panTo(x){const r=$("#room"),sv=r.querySelector("svg");if(r.scrollWidth<=r.clientWidth+2)return;r.scrollLeft=x/1200*sv.getBoundingClientRect().width-r.clientWidth/2}
 function hideGuide(){$("#guide").hidden=true}
-function showGuide(){const B=curBeat();if(!B||busy||!B.to){hideGuide();return}$("#gT").textContent=B.guide;$("#gGo").textContent=PLACES[B.to].go;$("#guide").hidden=false;setTarget(B.to)}
-$("#gGo").onclick=()=>{const B=curBeat();if(!B||!B.to||busy)return;if(G3){hideGuide();G3.walkTo(B.to,()=>{if(!busy)reach(B.to)})}else reach(B.to)};
+function showGuide(){const B=curBeat();if(!B||busy||!B.to){hideGuide();return}if(tooTired()){$("#gT").textContent=`體力剩 ${Math.round(ST.d.sta)}%，先去喝杯咖啡`;$("#gGo").textContent="去咖啡機";$("#guide").hidden=false;setTarget("coffee");return}$("#gT").textContent=B.guide;$("#gGo").textContent=PLACES[B.to].go;$("#guide").hidden=false;setTarget(B.to)}
+$("#gGo").onclick=()=>{const B=curBeat();if(!B||!B.to||busy)return;const to=tooTired()?"coffee":B.to;if(G3){hideGuide();G3.walkTo(to,()=>{if(!busy)reach(to)})}else reach(to)};
 ["senior","lead","station","board","etch","fse","coffee"].forEach(id=>{
   const g=document.getElementById("h-"+id);const act=()=>{if(busy||!ST)return;reach(id==="senior"&&ST.seg==="dawn"?"early":id)};g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
 function reach(id){
   const B=curBeat();if(!B)return;
+  if(id==="coffee"){say(coffeeTalk(),()=>showGuide());return}
+  if(B.to===id&&tooTired()){say([["sys","你盯著螢幕，眼皮一直往下掉，晶圓圖上的格子都糊在一起。"],["me","不行……先去喝杯咖啡。"]],()=>showGuide());return}
   if(B.to===id){setTarget(null);hideGuide();runBeat(B);return}
   const talk=TALK[id];const l=talk&&talk();if(l){say(l,()=>showGuide());return}
   toast("現在先："+B.guide);
@@ -575,12 +611,14 @@ function init3D(){
 
 /* ---------- 故事：一天的幾個時刻（seg）與一件一件的事（beat） ---------- */
 const SEGS_REVIEW={
-  hand:{name:"交班",sub:"小夜班的佩珊還在等你。",t:22*60,scene(){stationShow(null,0)}},
+  hand:{name:"交班",sub:"小夜班的佩珊還在等你。",img:"room",t:22*60,scene(){stationShow(null,0)}},
   lot1:{name:"第一批晶圓",sub:"十一點過後，晶圓開始一批一批過站。",t:23*60+10,scene(){stationShow(null,ST.d.q1)}},
+  snack:{name:"宵夜時間",sub:"十二點半。控制室飄來便當的味道。",img:"food",t:24*60+30,scene(){}},
   call:{name:"製造部來電",sub:"出貨的人總是比晶圓更急。",t:(24+1)*60+20,scene(){}},
-  alarm:{name:"機台警示",sub:"凌晨三點十二分，DRY-07 的紅燈亮了。",t:(24+3)*60+12,scene(){etchState(true);boardShow(true,ST.d.evLot)}},
+  alarm:{name:"機台警示",sub:"凌晨三點十二分，DRY-07 的紅燈亮了。",img:"alarm",t:(24+3)*60+12,scene(){etchState(true);boardShow(true,ST.d.evLot)}},
   lot2:{name:"天亮前的最後一批",sub:"機台修好了，晶圓又開始流動。",t:(24+4)*60+30,scene(){stationShow(null,ST.d.q2)}},
-  dawn:{name:"交班",sub:"六點，早班的小林來了。",t:(24+6)*60,scene(){personAs(true);stationShow(null,0)}}
+  intern:{name:"一則訊息",sub:"五點二十分，天還沒亮，手機震了一下。",t:(24+5)*60+20,scene(){}},
+  dawn:{name:"交班",sub:"六點，早班的小林來了。",img:"dawn",t:(24+6)*60,scene(){personAs(true);stationShow(null,0)}}
 };
 const TALK_REVIEW={
   coffee:()=>{if(ST.d.coffee)return [["sys","你已經喝過一杯了。再喝下去，天亮時手會抖。"]];ST.d.coffee=1;charge(0,"一杯美式（自己付）",null,0,35);return [["sys","你投了 35 元，按下咖啡機。機器嗡嗡響了二十秒，給你一杯不太燙的美式。"],["me","好，可以撐到天亮。"]]},
@@ -593,20 +631,25 @@ const TALK_REVIEW={
   station:()=>[["sys","複判工作站。佇列是空的，等下一批晶圓過站。"]]
 };
 const BEATS_REVIEW=[
-  {seg:"hand",to:"senior",real:"晶圓廠全年 24 小時運轉，工程師多半輪班。交班時會用交接紀錄把還沒結案的事交給下一班，口頭講完也要寫下來。",guide:"跟交班學姊佩珊打招呼",lines:()=>[["senior","你來了！我交班完就要走，先講重點。"],["senior","晶圓測完之後，AI 會先看每一張晶圓圖。它很有把握的，就直接放行。"],["senior","沒把握的，或是它覺得像 Near-full 的，會送到你的複判工作站。那就是你今晚的工作。"],["me","所以 AI 放行的我都不用管？"],["senior","理論上。但放行的標準，也就是門檻，是值班的人自己設的。設太低，AI 會把不該放的放掉；設太高，你會被晶圓淹沒。"],["senior","記住一件事：漏判最貴。有缺陷的晶圓被當成好的放走，問題會流到下一站。"],["senior","對了，時薪 196，照上班時數算。可是出錯會讓公司賠錢：漏判一片公司損失 30,000、類別判錯 8,000、誤報 2,000，AI 自己放行出錯也算這一班的。"],["senior","公司損失會照比例扣你的薪水，漏判一片大概就扣掉一個小時的薪水。"],["me","……我會小心。"]]},
+  {seg:"hand",to:"senior",real:"晶圓廠全年 24 小時運轉，工程師多半輪班。交班時會用交接紀錄把還沒結案的事交給下一班，口頭講完也要寫下來。",guide:"跟交班學姊佩珊打招呼",lines:()=>[["senior","你來了！我交班完就要走，先講重點。"],["senior","晶圓測完之後，AI 會先看每一張晶圓圖。它很有把握的，就直接放行。"],["senior","沒把握的，或是它覺得像 Near-full 的，會送到你的複判工作站。那就是你今晚的工作。"],["me","所以 AI 放行的我都不用管？"],["senior","理論上。但放行的標準，也就是門檻，是值班的人自己設的。設太低，AI 會把不該放的放掉；設太高，你會被晶圓淹沒。"],["senior","記住一件事：漏判最貴。有缺陷的晶圓被當成好的放走，問題會流到下一站。"],["senior","對了，時薪 196，照上班時數算。可是出錯會讓公司賠錢：漏判一片公司損失 30,000、類別判錯 8,000、誤報 2,000，AI 自己放行出錯也算這一班的。"],["senior","公司損失會照比例扣你的薪水，漏判一片大概就扣掉一個小時的薪水。"],["senior","最後，顧好體力。低於三成眼睛會開始花，低於兩成就真的看不了圖了，咖啡機在右邊。"],["me","……我會小心。"]]},
   {seg:"hand",to:"station",real:"自動缺陷分類系統常會設一個信心門檻：有把握的直接過，沒把握的交給人看。門檻要在「漏掉問題的風險」和「人力」之間取捨，資料變了也要重新校正。",guide:"到複判工作站設定今晚的門檻",lines:()=>[["sys","你坐下，打開複判系統。第一個畫面就是門檻設定。"]],mini:miniTau,
    post:()=>[["senior",ST.d.tau>=.95?"保守派，很好。今晚會比較忙，但睡得比較安心。我先走了。":ST.d.tau<=.85?"這麼放手？那就要相信 AI 囉。我先走了，祝你平安。":"中間值，很穩。我先走了，有事打給王組長。"]],after(){seniorGone(true)}},
   {seg:"lot1",to:"station",real:"晶圓圖來自晶圓針測：每顆 die 通電測一次，好壞畫成一張圖。不良 die 排成的形狀，常常能指出是哪一段製程或哪台機台出了問題。",guide:"複判第一批晶圓",lines:()=>[["sys",`第一批晶圓過站。AI 放行了大部分，把 ${ST.d.q1} 片沒把握的送到你面前。`],["sys","看清楚不良 die 的分布，再決定它是哪一種圖樣。拿不定主意，就打開 AI 的熱力圖。"]],mini:d=>miniReview(d,"r1"),post:()=>reviewPost("r1")},
-  {seg:"call",real:"急件會被優先安排，但品質關卡通常不能因為趕貨就跳過。真的要例外放行，一般要有權責主管簽核、留下紀錄，出事才查得到。",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg","你好，我製造部小美。有一批急件早上八點要出貨，複判可以快一點嗎？"],["mfg","我是想說……AI 判的不是都很準嗎？這批能不能先全部讓 AI 放行？"]],
+  {seg:"snack",to:"lead",guide:"王組長叫你過去吃宵夜",real:"夜班的工作時間長，很多廠會準備宵夜或讓輪班人員輪流用餐，吃飯也是交換資訊的時間。",lines:()=>[["lead","宵夜來了，排骨便當。要不要坐下來一起吃？"],["lead","以前還沒有 AI 的時候，一整晚的晶圓圖全部用眼睛看。看到天亮，連格子都在跳。"]],
+   mini(done){say([["me","（還有晶圓在排隊……）"]],null,{choice:[["坐下來好好吃（體力 +25，多花 20 分鐘）",()=>{ST.d.snack="sit";ST.clock+=20;hud();staAdd(25);done()}],["拿回座位邊吃邊看（體力 +10）",()=>{ST.d.snack="desk";staAdd(10);done()}]]})},
+   post:()=>ST.d.snack==="sit"?[["lead","慢慢吃。AI 會篩掉大部分，人要留給真正難的那幾片。"],["lead","對了，AI 有把握的不代表一定對。看到怪怪的，就攔下來。這句話，我跟每個新人都講。"]]:[["lead","年輕人真拚。記得，AI 有把握的不代表一定對，看到怪怪的就攔下來。"]]},
+  {seg:"call",real:"急件會被優先安排，但品質關卡通常不能因為趕貨就跳過。真的要例外放行，一般要有權責主管簽核、留下紀錄，出事才查得到。",ring:["製造部・小美","來電","接聽","office"],lines:()=>[["mfg","你好，我製造部小美。有一批急件早上八點要出貨，複判可以快一點嗎？"],["mfg","我是想說……AI 判的不是都很準嗎？這批能不能先全部讓 AI 放行？"]],
    mini(done){say([["me","（全部讓 AI 放行，就等於把這批的門檻降到 0……）"]],null,{choice:[["照規則：AI 沒把握的還是要我看，我會加快",()=>{ST.d.rush="rule";done()}],["這批例外，全部讓 AI 放行",()=>{ST.d.rush="all";done()}]]})},
    post:()=>ST.d.rush==="rule"?[["mfg","好吧……那拜託快一點！"],["sys","你在交接紀錄上寫下：急件照常複判。"]]:[["mfg","太好了，謝謝你！"],["sys","你在系統上把這批的門檻暫時改成 0。急件裡 AI 沒把握的晶圓，沒有人看就放行了。"]],
    after(){if(ST.d.rush==="all")ST.d.rushIds=rushIds();else rushStart("rush",240,"急件：天亮前把最後一批複判完")}},
   {seg:"alarm",to:"board",real:"良率工程師會用統計管制圖盯著每一批，跳出異常時先找共通點：是不是同一台機台、同一個腔體、同一段時間。",guide:"良率看板跳警示了，過去看看",lines:()=>[["sys",`良率看板上，${ST.d.evLot} 的柱子變成紅色，一閃一閃。`],["sys","你調出這個 lot 的晶圓圖。"]],mini:miniBoard,post:()=>[["sys",`你把判斷記下來：主要圖樣 ${ST.d.evPat}，建議先查「${HINT[ST.d.evPick]}」。`]]},
-  {seg:"alarm",ring:["值班主管・王組長","來電","接聽"],lines:()=>[["lead","看板我也看到了。你覺得是哪一段製程？"],["me",`這批大多是 ${ST.d.evPat}，我覺得先查「${HINT[ST.d.evPick]}」。`],
+  {seg:"alarm",ring:["值班主管・王組長","來電","接聽","alarm"],lines:()=>[["lead","看板我也看到了。你覺得是哪一段製程？"],["me",`這批大多是 ${ST.d.evPat}，我覺得先查「${HINT[ST.d.evPick]}」。`],
      ST.d.evOk?["lead","跟我想的一樣。DRY-07 剛好也報警，我叫阿哲過去，你去跟他對一下。"]:["lead",`嗯……${ST.d.evPat} 通常先看「${HINT[ST.d.evPat]}」。DRY-07 剛好也報警，我叫阿哲過去了，你去跟他對一下。`]]},
   {seg:"alarm",to:"fse",real:"機台故障後，設備工程師會先查警報紀錄、找出原因，修好後先跑測試用的晶圓確認沒問題，才放回生產線。",guide:"到 DRY-07 旁邊找設備工程師阿哲",lines:()=>[["fse","你就是複判的？DRY-07 的 2 號腔體剛剛報警停了。"],["fse",ST.d.evPat==="Edge-Ring"||ST.d.evPat==="Edge-Loc"?"晶圓邊緣出問題，跟這台的邊緣蝕刻很有關係。我先換零件，再跑測試片。":"你們看到的圖樣不一定是這台造成的，但它剛好在同一段時間出狀況。我先修，測試片跑完再告訴你。"],["me","好，有結果再麻煩告訴我。"],["fse","半小時。去喝杯咖啡吧。"]],
    after(){etchState(false);boardShow(false);if(!ST.d.coffee)setTimeout(()=>toast("咖啡機在右邊，有空可以去一下。"),400)}},
   {seg:"lot2",to:"station",real:"幾乎整片都壞的晶圓，通常代表製程或測試本身出了大問題，所以這類圖樣不論 AI 多有把握，都會送人確認。",guide:"複判天亮前的最後一批",lines:()=>[["fse","（訊息）DRY-07 修好了，測試片正常。"],["sys",`最後一批晶圓過站。這次有 ${ST.d.q2} 片要你看，其中可能有整片失效的。`]],mini:d=>miniReview(d,"r2"),post:()=>{rushStop("rush");return reviewPost("r2")}},
+  {seg:"intern",real:"「人機協作」的重點是讓人把注意力放在最難的地方。AI 有把握的片通常不會再看，所以第一線的人提出疑問時，值得多看一眼。",ring:["實習生・小安","訊息","打開訊息","phone"],lines:()=>{const w=internWafer();return [["an",`學長／學姊，我是白天的實習生小安，剛好早到。這片 ${w.id}，AI 判 ${C[w.pred]}、信心 ${(w.conf*100).toFixed(0)}%，所以直接放行了。`],["an","可是我看它的分布有點怪……要不要攔下來？"]]},mini:miniIntern,
+   post:()=>{const w=wById[ST.d.internW],bad=w.pred!==w.y;return ST.d.internPick==="stop"?(bad?[["an",`真的耶！重判是 ${C[w.y]}。好險有攔下來！`],["sys","你把這件事記進交接紀錄：AI 高信心也會錯。"]]:[["an","重判結果……是 AI 對的。抱歉讓你多看一次。"],["me","不會，懷疑就問，這樣才對。"]]):(bad?[["sys",`你回了「AI 很有把握，放行吧」。後來重判才發現，它其實是 ${C[w.y]}。`]]:[["an","好，那我放心了。謝謝！"]])}},
   {seg:"dawn",to:"early",real:"交班時把異常機台、待追的批號講清楚，下一班才不會重新踩一次同樣的坑。",guide:"把班交給早班的小林",lines:()=>{const r=allRev(),acc=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):100;
     return [["early","早！夜班還好嗎？"],["me",`看了 ${r.length} 片，判對 ${acc}%。DRY-07 半夜停過一次，已經修好。`],
       ...(ST.d.rush==="all"?rushReveal():[["me","製造部的急件照常複判，八點應該趕得上。"]]),["early","收到。你快回去睡吧。"]]}},
@@ -622,6 +665,7 @@ function rushReveal(){const ws=(ST.d.rushIds||[]).map(id=>wById[id]),bad=ws.filt
 const QA_LOT="lot44038",PIE_LOTS=["lot15519","lot46602","lot15355","lot42370"],PIE_SYS="lot46602";
 const lotById=id=>DATA.lots.find(l=>l.lot===id);
 Object.assign(CAST,{
+  an:{name:"小安",role:"白天的實習生",tag:"INT",color:"#7a5cc7",about:"白天班的實習生，對什麼都好奇，常常早到。",ini:"安"},
   kai:{name:"阿凱",role:"夜班組長",tag:"MFG",color:"#c75a1a",about:"夜班的製造組長。貨卡在哪裡、哪台車幾點走，他都知道。",ini:"凱"},
   hong:{name:"俊宏",role:"測試課工程師",tag:"TEST",color:"#5a7d2f",about:"晶圓針測的工程師。每一片晶圓的晶圓圖，都是從他那邊的測試機吐出來的。",ini:"宏"},
   yi:{name:"怡君",role:"客戶窗口（電話）",tag:"CS",color:"#b0477a",about:"負責跟客戶溝通的窗口。客戶問什麼，她都要答得出來。",ini:"君"}});
@@ -634,10 +678,11 @@ function aiSummary(l){const c={};l.w.forEach(w=>c[w.pred]=(c[w.pred]||0)+1);cons
 
 /* ---------- 品保工程師：放還是擋 ---------- */
 const SEGS_QA={
-  call:{name:"品保 on-call",sub:"凌晨一點四十分，手機在床頭震動。",t:(24+1)*60+40,scene(){}},
-  lab:{name:"回到廠裡",sub:"兩點十分，你換好無塵衣，走進控制室。",t:(24+2)*60+10,scene(){}},
+  call:{name:"品保 on-call",sub:"凌晨一點四十分，手機在床頭震動。",img:"bed",t:(24+1)*60+40,scene(){}},
+  lab:{name:"回到廠裡",sub:"兩點十分，你換好無塵衣，走進控制室。",img:"room",t:(24+2)*60+10,scene(){}},
+  micro:{name:"顯微鏡下",sub:"三點。抽檢那片還放在顯微鏡台上。",img:"micro",t:(24+3)*60,scene(){}},
   decide:{name:"放，還是擋",sub:"四點。六點半的出貨車不會等人。",t:(24+4)*60,scene(){}},
-  ship:{name:"出貨時間",sub:"清晨六點半。",t:(24+6)*60+30,scene(){}}
+  ship:{name:"出貨時間",sub:"清晨六點半。",img:"truck",t:(24+6)*60+30,scene(){}}
 };
 function qaFlags(){const R=ST.d.rev.qa;if(!R)return new Set();const f=new Set();R.ids.forEach((id,k)=>{if(R.ans[k]&&R.ans[k].k!==0)f.add(id)});R.auto.forEach(id=>{if(wById[id].pred!==0)f.add(id)});return f}
 function qaOutcome(c){const ws=lotById(QA_LOT).w,f=qaFlags();
@@ -655,17 +700,26 @@ const TALK_QA={
   station:()=>[["sys","複判工作站。系統隨時可以把一整批晶圓圖跑一次。"]]
 };
 const BEATS_QA=[
-  {seg:"call",real:"品保工程師常常要輪 on-call。出貨前的抽檢發現異常，夜班會打電話問：這批能不能放？",ring:["夜班組長・阿凱","來電","接聽"],lines:()=>[["kai",`品保嗎？我夜班阿凱。${QA_LOT} 早上六點半要出貨，表面檢查抽了 3 片，其中一片看到一條刮痕。`],["kai","製造部在問能不能先放。這週你 on-call，要你決定。"],["me","我進廠看。那批貨先不要動。"]]},
+  {seg:"call",real:"品保工程師常常要輪 on-call。出貨前的抽檢發現異常，夜班會打電話問：這批能不能放？",ring:["夜班組長・阿凱","來電","接聽","bed"],lines:()=>[["kai",`品保嗎？我夜班阿凱。${QA_LOT} 早上六點半要出貨，表面檢查抽了 3 片，其中一片看到一條刮痕。`],["kai","製造部在問能不能先放。這週你 on-call，要你決定。"],["me","我進廠看。那批貨先不要動。"],["sys","半夜被叫醒，你的體力只剩 70%。"]]},
   {seg:"lab",to:"senior",guide:"找夜班組長阿凱了解狀況",real:"抽檢只看幾片，看不到整批。晶圓針測的晶圓圖則是每一片都有，可以拿來補抽檢看不到的地方。",lines:()=>[["kai","就是這批，25 片。抽檢只抽了 3 片，其他 22 片還沒人看過。"],["me","那就讓系統把 25 片的晶圓圖都跑一次。AI 先分類，沒把握的我自己看。"],["kai","你們那套 AI？好，資料我丟過去了。"]]},
   {seg:"lab",to:"station",guide:`用系統掃整批 ${QA_LOT}`,lines:()=>[["sys","你坐下，把整批 25 片丟進系統。"]],mini:miniQAScan,
    post:()=>{const R=ST.d.rev.qa,ok=R.ans.filter(a=>a.ok).length,f=qaFlags();return [["sys",`你親手看了 ${R.ids.length} 片，判對 ${ok} 片。`],["sys",`加上 AI 自己有把握的 ${R.auto.length} 片，系統現在標出 ${f.size} 片可能有缺陷。`]]}},
-  {seg:"decide",real:"趕出貨的壓力很真實，但出貨前的品質關卡通常不能跳過。要例外放行，一般需要權責主管簽核並留下紀錄。",ring:["製造部・小美","來電","接聽"],lines:()=>[["mfg",`品保你好，我製造部小美。${QA_LOT} 六點半要上車，客戶那邊已經在排產線了。`],["mfg","一條刮痕而已，可以先放了吧？"],["me","我還在看，給我一點時間，四點半前給你答案。"]],after(){rushStart("qa",90,"四點半前給製造部答案")}},
+  {seg:"micro",to:"senior",guide:"阿凱說抽檢那片放在顯微鏡下了",real:"晶圓圖告訴你「哪裡壞」，顯微鏡告訴你「長什麼樣」。兩者對起來，才比較能推測是搬運、研磨還是製程造成的。",lines:()=>[["kai","抽檢那片我放在顯微鏡下了。你要不要親眼看一下？"]],
+   mini(done){say([["me","（要多花一點時間……）"]],null,{choice:[["去看（多花 15 分鐘）",()=>{ST.d.micro=1;ST.clock+=15;hud();staAdd(-3);done()}],["不用，晶圓圖就夠了",()=>{ST.d.micro=0;done()}]]})},
+   post:()=>ST.d.micro?[["sys","鏡頭下，一條細長的刮痕從邊緣斜斜劃進來，邊緣很乾淨，不像製程裡長出來的缺陷。"],["kai","這種的我看過，多半是搬運手臂或傳送盒碰到的。同一盒的其他片也要小心。"],["me","所以重點是：同一批裡還有沒有別片也被刮到。"]]:[["kai","好，那就照你的系統來。"]]},
+  {seg:"decide",real:"趕出貨的壓力很真實，但出貨前的品質關卡通常不能跳過。要例外放行，一般需要權責主管簽核並留下紀錄。",ring:["製造部・小美","來電","接聽","office"],lines:()=>[["mfg",`品保你好，我製造部小美。${QA_LOT} 六點半要上車，客戶那邊已經在排產線了。`],["mfg","一條刮痕而已，可以先放了吧？"],["me","我還在看，給我一點時間，四點半前給你答案。"]],after(){rushStart("qa",90,"四點半前給製造部答案")}},
   {seg:"decide",to:"station",guide:"做出判決：放、擋，還是挑片",mini:miniQADecide,post:()=>[["sys",{all:"你在系統上按下「放行」。",hold:"你在系統上按下「整批扣留」，寫下原因：刮痕待全檢。",pick:`你把系統標出的 ${qaFlags().size} 片拉出來，其他的放行。`}[ST.d.qa]]]},
   {seg:"ship",to:"lead",guide:"跟王組長回報出貨結果",real:"挑片的前提是每一片都看得到。有了每片的晶圓圖，才有辦法只拿掉壞的，而不是整批放或整批擋。",lines:()=>{const o=qaOutcome(ST.d.qa);if(!ST.d.chg.qa){ST.d.chg.qa=1;if(o.cost)charge(-o.cost,o.label,null,400)}
     return [["lead","六點半了，那批貨怎麼樣？"],["me",{all:"我整批放了。",hold:"我整批擋下來，等白天全檢。",pick:`我挑掉 ${o.pulled} 片，其他的出貨了。`}[ST.d.qa]],
       ST.d.qa==="hold"?["lead","擋是安全，但客戶要晚一天收到貨。下次如果能只拿掉壞的那幾片，就不用整批等。"]:o.bad?["lead",`下游剛回報：有 ${o.bad} 片有缺陷跟著出去了。${ST.d.qa==="all"?"整批都要被退回來。":"還好只是少數幾片。"}`]:["lead","下游回報沒問題。做得好。"]]}},
   {seg:"ship",end:true,lines:()=>[["sys","出貨車開走了。你脫下無塵衣，天剛亮。"]]}
 ];
+function internWafer(){if(!ST.d.internW){const R2=ST.d.rev.r2||{auto:[]},R1=ST.d.rev.r1||{auto:[]};const pool=[...R2.auto,...R1.auto].map(id=>wById[id]);
+    const w=pool.find(w=>w.pred!==w.y&&w.y!==0)||pool.find(w=>w.pred!==w.y)||pool.sort((a,b)=>a.conf-b.conf)[0];ST.d.internW=w.id;save()}return wById[ST.d.internW]}
+function miniIntern(done){const w=internWafer();
+  panel(`小安傳來的晶圓圖：${w.id}`,`AI：${C[w.pred]}・信心 ${(w.conf*100).toFixed(0)}%`,`<div class="rv"><div><div class="stage"><canvas id="ib" width="640" height="640"></canvas></div></div><div><p>AI 的前三名：</p><div class="ai">${w.p.map(([k,p])=>`<div class="r"><span>${C[k]}</span><i><b style="width:${(p*100).toFixed(1)}%"></b></i><span class="mono">${(p*100).toFixed(0)}%</span></div>`).join("")}</div>
+    <div class="choice"><button class="btn" type="button" data-i="stop">你說得對，攔下來重判</button><button class="btn" type="button" data-i="go">AI 很有把握，放行吧</button></div></div></div>`);
+  draw($("#ib"),w);$("#pB").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ST.d.internPick=b.dataset.i;const bad=w.pred!==w.y;if(b.dataset.i==="stop"&&!bad)charge(-COST.false,"多攔一片重判");hidePanel();done()})}
 function miniQAScan(done){const L=lotById(QA_LOT),ws=L.w.slice();
   const order=ws.slice().sort((a,b)=>(b.pred!==0)-(a.pred!==0)||a.conf-b.conf);const ids=order.filter(w=>w.conf<.9||w.pred===6||w.pred!==0).slice(0,8).map(w=>w.id),auto=ws.filter(w=>!ids.includes(w.id)).map(w=>w.id);
   const s=aiSummary(L);
@@ -682,11 +736,12 @@ function miniQADecide(done){const f=qaFlags();const opt=[["all","整批放行","
 
 /* ---------- 製程整合工程師：四批貨的判決 ---------- */
 const SEGS_PIE={
-  call:{name:"電性測試結果",sub:"凌晨一點十分，手機亮了。",t:(24+1)*60+10,scene(){}},
-  tri:{name:"四批貨的判決",sub:"一點四十分。八點，這四批要出給封測廠。",t:(24+1)*60+40,scene(){}},
-  root:{name:"找原因",sub:"三點。擋下來的貨，要說得出為什麼。",t:(24+3)*60,enter(){if(!ST.d.evIds){const L=lotById(PIE_SYS);ST.d.evLot=L.lot;ST.d.evPat="Edge-Ring";ST.d.evIds=shuffle(L.w.filter(w=>w.y===4).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==4).map(w=>w.id)).slice(0,2));save()}},scene(){boardShow(true,PIE_SYS)}},
-  client:{name:"客戶窗口來電",sub:"清晨七點半。",t:(24+7)*60+30,scene(){boardShow(false)}},
-  ship:{name:"八點出貨",sub:"出貨車準時到了。",t:(24+8)*60,scene(){}}
+  call:{name:"電性測試結果",sub:"凌晨一點十分，手機亮了。",img:"bed",t:(24+1)*60+10,scene(){}},
+  tri:{name:"四批貨的判決",sub:"一點四十分。八點，這四批要出給封測廠。",img:"test",t:(24+1)*60+40,scene(){}},
+  probe:{name:"要不要重測",sub:"兩點二十分。俊宏又打來了。",t:(24+2)*60+20,scene(){}},
+  root:{name:"找原因",img:"alarm",sub:"三點。擋下來的貨，要說得出為什麼。",t:(24+3)*60,enter(){if(!ST.d.evIds){const L=lotById(PIE_SYS);ST.d.evLot=L.lot;ST.d.evPat="Edge-Ring";ST.d.evIds=shuffle(L.w.filter(w=>w.y===4).map(w=>w.id)).slice(0,6).concat(shuffle(L.w.filter(w=>w.y!==4).map(w=>w.id)).slice(0,2));save()}},scene(){boardShow(true,PIE_SYS)}},
+  client:{name:"客戶窗口來電",sub:"清晨七點半。",img:"office",t:(24+7)*60+30,scene(){boardShow(false)}},
+  ship:{name:"八點出貨",sub:"出貨車準時到了。",img:"truck",t:(24+8)*60,scene(){}}
 };
 function pieOutcome(){const out=[];let total=0;for(const id of PIE_LOTS){const L=lotById(id),c=ST.d.lots[id];let cost=0,label="";
     if(c==="ship"){const bad=L.w.filter(w=>w.y!==0).length;cost=Math.min(LOT_RETURN_CAP,bad*COST.miss);label=bad?`${id} 出貨，${bad} 片有缺陷${bad*COST.miss>LOT_RETURN_CAP?"，整批客退":""}`:`${id} 出貨，全部正常`}
@@ -704,13 +759,16 @@ const TALK_PIE={
   station:()=>[["sys","複判工作站。四批的晶圓圖都在系統裡。"]]
 };
 const BEATS_PIE=[
-  {seg:"call",real:"製程整合工程師常被叫作「貨的主人」：一批貨從投片到出貨，出了狀況要判斷能不能走，也要跟客戶解釋。",ring:["測試課・俊宏","來電","接聽"],lines:()=>[["hong","整合嗎？我測試課俊宏。四批貨的晶圓針測結果出來了，八點要出給封測廠。"],["hong","其中一批的良率看起來怪怪的。你最好親自看一下。"],["me","我進來。"]]},
+  {seg:"call",real:"製程整合工程師常被叫作「貨的主人」：一批貨從投片到出貨，出了狀況要判斷能不能走，也要跟客戶解釋。",ring:["測試課・俊宏","來電","接聽","bed"],lines:()=>[["hong","整合嗎？我測試課俊宏。四批貨的晶圓針測結果出來了，八點要出給封測廠。"],["hong","其中一批的良率看起來怪怪的。你最好親自看一下。"],["me","我進來。"],["sys","半夜被叫醒，你的體力只剩 70%。"]]},
   {seg:"tri",to:"senior",guide:"找測試課的俊宏",real:"晶圓針測會把每一顆 die 都通電測一次，測完的好壞就畫成晶圓圖。整批的圖放在一起看，才看得出是個案還是系統性的問題。",lines:()=>[["hong","四批的晶圓圖都進系統了，AI 也先分類過一輪。"],["hong","每一批你都要決定：出貨、擋下，或挑片只出好的。封測廠要先排機台，三點前要知道哪幾批會到。"],["me","好，我去工作站看。"]],after(){rushStart("pie",150,"三點前告訴封測廠哪幾批會到")}},
   {seg:"tri",to:"station",guide:"在工作站判四批貨",lines:()=>[["sys","你把四批的結果並排打開。"]],mini:miniPIELots,
    post:()=>{const c=ST.d.lots;return [["hong",c[PIE_SYS]==="ship"?`你要放 ${PIE_SYS}？那批邊緣一圈都是壞的……好吧，你是貨的主人。`:`${PIE_SYS} 擋下來是對的，那批邊緣一整圈都不對勁。`],["me","接下來要查出原因。"]]}},
+  {seg:"probe",real:"晶圓圖的形狀不一定都是製程問題，探針卡髒了或測試機異常也會畫出奇怪的圖。重測可以排除測試端的可能，但要花時間。",ring:["測試課・俊宏","來電","接聽","test"],lines:()=>[["hong",`${PIE_SYS} 那批邊緣一圈都是壞的。我在想，會不會是探針卡髒了？`],["hong","要不要我把幾片拿去重測？大概要多 40 分鐘。"]],
+   mini(done){say([["me","（重測可以排除測試機的問題，可是時間……）"]],null,{choice:[["重測確認（多 40 分鐘）",()=>{ST.d.retest=1;ST.clock+=40;hud();staAdd(-4);done()}],["不用，這個圖樣很像製程問題",()=>{ST.d.retest=0;done()}]]})},
+   post:()=>ST.d.retest?[["hong","重測完了：邊緣一圈還是壞的，跟第一次一模一樣。不是探針卡的問題。"],["me","那就是製程端。我去看看板。"]]:[["hong","好，那我把探針卡排在白天保養，順便檢查一下。"]]},
   {seg:"root",to:"board",guide:`看良率看板，找出 ${PIE_SYS} 的原因`,real:"找原因時，先問共通點：同一台機台、同一個腔體、同一段時間。晶圓圖的形狀常能縮小範圍。",lines:()=>[["sys",`良率看板上，${PIE_SYS} 的柱子是紅的。你調出它的晶圓圖。`]],mini:miniBoard,post:()=>[["sys",`你寫下：主要圖樣 Edge-Ring，建議先查「${HINT[ST.d.evPick]}」。`]]},
   {seg:"root",to:"fse",guide:"找設備工程師阿哲確認",lines:()=>[["fse",ST.d.evOk?"邊緣一圈？我查一下……DRY-07 那段時間的邊緣蝕刻參數真的有飄。我來調。":"你說的方向我查了，看起來沒問題。不過邊緣一圈的話，通常先看邊緣相關的製程……我去查 DRY-07。"],["fse","找到了，參數有飄。謝謝你的晶圓圖，省我好幾個小時。"]]},
-  {seg:"client",real:"出貨有變動時，越早、越清楚地告訴客戶越好：哪幾批、為什麼、什麼時候能補。",ring:["客戶窗口・怡君","來電","接聽"],lines:()=>[["yi","早安，我怡君。客戶在問：八點那四批會不會到齊？他們早班要上線。"]],
+  {seg:"client",real:"出貨有變動時，越早、越清楚地告訴客戶越好：哪幾批、為什麼、什麼時候能補。",ring:["客戶窗口・怡君","來電","接聽","office"],lines:()=>[["yi","早安，我怡君。客戶在問：八點那四批會不會到齊？他們早班要上線。"]],
    mini(done){const held=PIE_LOTS.filter(id=>ST.d.lots[id]!=="ship");if(!held.length){ST.d.honest="na";done();return}
      say([["me",`（${held.length} 批有擋下或挑片……）`]],null,{choice:[["照實說：哪幾批有變動、為什麼、什麼時候補",()=>{ST.d.honest="yes";done()}],["先說都會到，白天再想辦法",()=>{ST.d.honest="no";done()}]]})},
    post:()=>ST.d.honest==="yes"?[["yi","了解，我先跟客戶說明，請他們調整上線順序。謝謝你講清楚。"]]:ST.d.honest==="no"?[["yi","好，那我跟客戶說都會到。"],["sys","你掛上電話，心裡有點不安。"]]:[["yi","太好了，四批都會到，我跟客戶說。"]]},
@@ -733,10 +791,10 @@ function miniPIELots(done){ST.d.lots=ST.d.lots||{};const P=ST.d.lots;
 /* ---------- 角色表 ---------- */
 const ROLES={
   review:{name:"複判工程師",segs:SEGS_REVIEW,talk:TALK_REVIEW,beats:BEATS_REVIEW,tau:null},
-  qa:{name:"品保工程師",segs:SEGS_QA,talk:TALK_QA,beats:BEATS_QA,tau:.9,npc:["夜班組長・阿凱",0xc75a1a,0x2b2b2b,false]},
-  pie:{name:"製程整合工程師",segs:SEGS_PIE,talk:TALK_PIE,beats:BEATS_PIE,tau:.9,npc:["測試課・俊宏",0x5a7d2f,0x3a2a1a,false]}
+  qa:{name:"品保工程師",sta:70,segs:SEGS_QA,talk:TALK_QA,beats:BEATS_QA,tau:.9,npc:["夜班組長・阿凱",0xc75a1a,0x2b2b2b,false]},
+  pie:{name:"製程整合工程師",sta:70,segs:SEGS_PIE,talk:TALK_PIE,beats:BEATS_PIE,tau:.9,npc:["測試課・俊宏",0x5a7d2f,0x3a2a1a,false]}
 };
-function rushLine(){const r=ST.d.rushRes||{},k=Object.keys(r);const h=`這一班你從 ${hhmm(ST.d.start)} 上到 ${hhmm(ST.clock)}，一共 ${hrs(workMin())}。`;
+function rushLine(){const r=ST.d.rushRes||{},k=Object.keys(r);const h=`這一班你從 ${hhmm(ST.d.start)} 上到 ${hhmm(ST.clock)}，一共 ${hrs(workMin())}；喝了 ${ST.d.cups||0} 杯咖啡，體力最低掉到 ${Math.round(ST.d.staMin==null?100:ST.d.staMin)}%。`;
   if(!k.length)return h+"今晚沒有被催貨的倒數。";return h+k.map(x=>r[x]==="ok"?"被催貨的那件事，你在倒數結束前完成了。":"被催貨的那件事沒趕上倒數，對方又打來催了一次。").join("")}
 function finishRole(){const RD=ROLES[ST.role],money=net(),spent=ST.d.ded||0,name=ST.name||"值班工程師",revs=allRev(),acc=revs.length?revs.filter(r=>r.ok).length/revs.length:null;
   const ratio=gross()?money/gross():1;const rank=money<=0?`被主管約談的${RD.name}`:ratio>=.85?`可靠的${RD.name}`:ratio>=.5?`還在學的${RD.name}`:`辛苦的${RD.name}`;
@@ -760,15 +818,16 @@ function finishRole(){const RD=ROLES[ST.role],money=net(),spent=ST.d.ded||0,name
   ST.sum={text:`夜班複判｜${RD.name}｜${name}・${rank}\n實領薪水 ${fmt(money)}（公司損失 ${fmt(ST.d.loss||0)}）\n`+stats.slice(1).map(s=>`${s[0]}：${s[1]}`).join("\n")};
   makeCard(stats,rank,name,{head:`夜班複判 · ${RD.name}`,w,cap});
   const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;store.set("wn_best",b);store.del("wn_save");
-  document.querySelectorAll(".fly").forEach(f=>f.remove());if(ST.d.rt){ST.d.rushRes[ST.d.rt.key]=ST.d.rt.over?"late":"ok";ST.d.rt=null}$("#rushp").hidden=true;hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end")}
+  document.querySelectorAll(".fly").forEach(f=>f.remove());if(ST.d.rt){ST.d.rushRes[ST.d.rt.key]=ST.d.rt.over?"late":"ok";ST.d.rt=null}document.body.classList.remove("tired","exhausted");$("#rushp").hidden=true;hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end")}
 
 function curBeat(){return ST&&BEATS[ST.bi]}
 function save(){if(ST)store.set("wn_save",{bi:ST.bi,clock:ST.clock,d:ST.d,name:ST.name,role:ST.role})}
 function startGame(fresh,role){
   const sv=fresh?null:store.get("wn_save",null);role=sv?sv.role||"review":role||"review";const RD=ROLES[role];SEGS=RD.segs;TALK=RD.talk;BEATS=RD.beats;
   if(sv&&sv.d.start==null){sv.d.start=sv.clock;sv.d.rushRes=sv.d.rushRes||{}}
+  if(sv&&sv.d.sta==null){sv.d.sta=80;sv.d.staMin=80;sv.d.cups=sv.d.coffee?1:0;sv.d.lastClk=sv.clock}
   if(sv&&sv.d.ded==null){sv.d.ded=0;sv.d.loss=0;sv.d.ledger=[];sv.d.chg=sv.d.chg||{}}
-  ST=sv?{...sv,seg:null,role}:{role,bi:0,seg:null,clock:SEGS[BEATS[0].seg].t,d:{rev:{},ded:0,loss:0,ledger:[],chg:{},tau:RD.tau,start:SEGS[BEATS[0].seg].t,rushRes:{}},name:$("#pname").value.trim().slice(0,12)};
+  ST=sv?{...sv,seg:null,role}:{role,bi:0,seg:null,clock:SEGS[BEATS[0].seg].t,d:{rev:{},ded:0,loss:0,ledger:[],chg:{},tau:RD.tau,sta:RD.sta||100,staMin:RD.sta||100,cups:0,lastClk:SEGS[BEATS[0].seg].t,start:SEGS[BEATS[0].seg].t,rushRes:{}},name:$("#pname").value.trim().slice(0,12)};
   store.set("wn_name",$("#pname").value.trim());
   $("#home").hidden=true;$("#end").hidden=true;$("#hud").hidden=false;$("#room").hidden=false;sndUI();
   if(G3===null&&!startGame.tried){startGame.tried=1;G3=init3D()}if(G3){G3.reset();G3.start()}
@@ -782,9 +841,9 @@ function nextBeat(){
     hud();save();titleCard(S,()=>go(B));return}
   go(B);
 }
-function go(B){hud();if(B.ring){ring(B.ring[0],B.ring[1],B.ring[2],m=>{ST.ringMissed=m;runBeat(B)});return}if(B.end){runBeat(B);return}showGuide()}
-function titleCard(S,cb){const t=$("#tcard");t.innerHTML=`<div><div class="time">${hhmm(S.t)}</div><h2>${esc(S.name)}</h2><p>${esc(S.sub)}</p><p class="fine" style="margin-top:18px;color:#7d939c">點一下繼續</p></div>`;t.hidden=false;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");sfx("card");busy=true;hideGuide();
-  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(titleCard.h);t.hidden=true;busy=false;t.onclick=null;cb()};t.onclick=fin;titleCard.fin=fin;titleCard.h=setTimeout(fin,2300)}
+function go(B){hud();if(B.ring){ring(B.ring[0],B.ring[1],B.ring[2],m=>{ST.ringMissed=m;runBeat(B)},B.ring[3]);return}if(B.end){runBeat(B);return}showGuide()}
+function titleCard(S,cb){const t=$("#tcard");t.innerHTML=`<div>${S.img?SCN(S.img):""}<div class="time">${hhmm(S.t)}</div><h2>${esc(S.name)}</h2><p>${esc(S.sub)}</p><p class="fine" style="margin-top:18px;color:#7d939c">點一下繼續</p></div>`;t.hidden=false;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");sfx("card");busy=true;hideGuide();
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(titleCard.h);t.hidden=true;busy=false;t.onclick=null;cb()};t.onclick=fin;titleCard.fin=fin;titleCard.h=setTimeout(fin,S.img?3200:2300)}
 function runBeat(B){
   const after=()=>{B.after&&B.after();ST.clock+=B.mini?25:6;ST.bi++;save();if(B.end){finish();return}nextBeat()};
   const ro=B.mini?{}:{real:B.real},po={real:B.real};if(B.ring)ro.status=po.status="電話中";
@@ -832,7 +891,7 @@ function miniReview(done,key,opt){
     $("#camB").onclick=()=>{camOn=!camOn;$("#camB").setAttribute("aria-pressed",camOn);$("#camB").innerHTML=`熱力圖${camOn?"：開":""} <kbd>H</kbd>`;draw($("#big"),w,camOn)};
     miniReview.key=e=>{if(locked){if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#nx")&&$("#nx").click()}return}
       if(e.key>="1"&&e.key<="9"){pick(+e.key-1)}else if(e.key==="Enter"){e.preventDefault();pick(w.pred)}else if(e.key==="h"||e.key==="H")$("#camB").click()};
-    function pick(k){if(locked)return;locked=true;const ok=k===w.y;R.ans.push({k,ok});ST.clock+=2;hud();save();sfx(ok?"ok":"no");
+    function pick(k){if(locked)return;locked=true;const ok=k===w.y;R.ans.push({k,ok});ST.clock+=2;hud();staAdd(-2);save();sfx(ok?"ok":"no");
       if(!ok&&!R.nc)charge(-errCost(w,k),w.y!==0&&k===0?"漏判":w.y===0?"誤報":"類別判錯",$("#big"));else if(k!==w.pred&&errCost(w,w.pred))toast(`推翻 AI 推翻得對：幫這一班省下 ${fmt(errCost(w,w.pred))}`);
       if(ok){const seen=store.get("wn_seen",{});seen[C[w.y]]=(seen[C[w.y]]||0)+1;store.set("wn_seen",seen)}
       $("#pB").querySelectorAll(".cls .btn,#agree").forEach(b=>b.disabled=true);
@@ -896,7 +955,7 @@ function finish(){if(ST.role!=="review")return finishRole();$("#eCmp").previousE
   ST.sum={money,acc,R:R.length,ovOk,ov:ov.length,missRel,rank,name,you,ai,human:humanTotal};
   makeCard(stats,rank,name);
   const b=store.get("wn_best",{n:0,acc:0,rank:"—"});b.n++;if(b.money==null||money>b.money)b.money=money;if(Math.round(acc*100)>=b.acc){b.acc=Math.round(acc*100);b.rank=rank}store.set("wn_best",b);store.del("wn_save");
-  document.querySelectorAll(".fly").forEach(f=>f.remove());if(ST.d.rt){ST.d.rushRes[ST.d.rt.key]=ST.d.rt.over?"late":"ok";ST.d.rt=null}$("#rushp").hidden=true;hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
+  document.querySelectorAll(".fly").forEach(f=>f.remove());if(ST.d.rt){ST.d.rushRes[ST.d.rt.key]=ST.d.rt.over?"late":"ok";ST.d.rt=null}document.body.classList.remove("tired","exhausted");$("#rushp").hidden=true;hideGuide();$("#hud").hidden=true;$("#room").hidden=true;$("#end").hidden=false;$("#end").scrollTop=0;sfx("end");
 }
 function makeCard(stats,rank,name,o){o=o||{head:`夜班複判 · τ ${ST.d.tau.toFixed(2)}`,w:wById[ST.d.evIds[0]],cap:`${ST.d.evLot} · 今晚的看板警示：${ST.d.evPat}`};const cv=document.createElement("canvas");cv.width=720;cv.height=1280;const x=cv.getContext("2d");
   x.fillStyle="#0d171d";x.fillRect(0,0,720,1280);const g=x.createRadialGradient(360,390,40,360,390,420);g.addColorStop(0,"#21414f");g.addColorStop(1,"#0d171d");x.fillStyle=g;x.fillRect(0,64,720,800);
@@ -927,7 +986,7 @@ function renderCodex(){$("#cxTabs").innerHTML=TABS.map(t=>`<button class="btn" t
 }
 $("#cxClose").onclick=()=>{$("#codex").hidden=true};
 $("#codexHud").onclick=openCodex;$("#codexHome").onclick=openCodex;
-function goHome(){$("#rushp").hidden=true;clearTimeout(titleCard.h);clearInterval(ring.iv);miniReview.key=null;["dlg","panel","ring","tcard","codex","sys","end","hud","room","guide","tip"].forEach(id=>$("#"+id).hidden=true);busy=false;$("#home").hidden=false;homeInit();requestAnimationFrame(homeLoop)}
+function goHome(){document.body.classList.remove("tired","exhausted");$("#rushp").hidden=true;clearTimeout(titleCard.h);clearInterval(ring.iv);miniReview.key=null;["dlg","panel","ring","tcard","codex","sys","end","hud","room","guide","tip"].forEach(id=>$("#"+id).hidden=true);busy=false;$("#home").hidden=false;homeInit();requestAnimationFrame(homeLoop)}
 $("#homeHud").onclick=()=>sysBox("回主頁？","進度已經自動存檔，回主頁後按「繼續值班」就能接著玩。",[["回主頁",goHome],["繼續值班",()=>{}]]);
 
 /* ---------- 鍵盤 ---------- */
