@@ -839,7 +839,7 @@ const SEGS_TRAIN={
   done:{name:"結訓",sub:"中午十二點。",img:"food",t:12*60,scene(){}}};
 const TALK_TRAIN={senior:()=>[["senior","不會的地方隨時問我。"]],lead:()=>[["lead","新人啊？先跟佩珊學，學好再上線。"]],fse:()=>[["fse","我是設備的阿哲。機台的事找我，晶圓圖的事找佩珊。"]],
   etch:()=>[["sys","DRY-07 蝕刻機台。今天你只要知道：機台出狀況時，晶圓圖常常會先看出端倪。"]],board:()=>[["sys","良率看板：每一根柱子是一批晶圓的缺陷比例。"]],station:()=>[["sys","複判工作站。學姊會在這裡教你。"]]};
-function trainEx(){if(!trainEx.c){const ex={};for(const l of DATA.lots)for(const w of l.w){if(!ex[w.y]&&w.pred===w.y&&w.conf>.95)ex[w.y]=w}trainEx.c=ex}return trainEx.c}
+function trainEx(){if(!trainEx.c){const ex={};for(const w of (DATA.lesson||[])){decode(w);ex[w.y]=w}for(const l of DATA.lots)for(const w of l.w){if(!ex[w.y]&&w.pred===w.y&&w.conf>.95)ex[w.y]=w}trainEx.c=ex}return trainEx.c}
 function miniLesson(done){const ex=trainEx();let pg=0;const lw=ex[4]||ex[1];
   const pages=[
     ()=>["晶圓圖是什麼",`<div class="lesson"><div class="stage" style="max-width:420px"><canvas id="lsn" width="512" height="512"></canvas></div><div><div class="mentor"><b>佩珊學姊：</b>先不要緊張，晶圓圖其實很好懂。</div>
@@ -1087,7 +1087,7 @@ function openCodex(){$("#codex").hidden=false;renderCodex();$("#cxClose").focus(
 function renderCodex(){$("#cxTabs").innerHTML=TABS.map(t=>`<button class="btn" type="button" role="tab" aria-selected="${t[0]===cxTab}" data-t="${t[0]}">${t[1]}</button>`).join("");
   $("#cxTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{cxTab=b.dataset.t;renderCodex()});
   const B=$("#cxBody");
-  if(cxTab==="pat"){const seen=store.get("wn_seen",{}),ex={};if(DATA)for(const l of DATA.lots)for(const w of l.w){if(!ex[w.y]&&w.pred===w.y&&w.conf>.8)ex[w.y]=w}
+  if(cxTab==="pat"){const seen=store.get("wn_seen",{}),ex={};if(DATA)for(const w of (DATA.lesson||[]))ex[w.y]=w;if(DATA)for(const l of DATA.lots)for(const w of l.w){if(!ex[w.y]&&w.pred===w.y&&w.conf>.8)ex[w.y]=w}
     B.innerHTML=`<p class="fine" style="margin-bottom:10px">在複判中親手判對一次就會解鎖。「常見追查方向」是業界常見的參考，實際仍要以機台資料確認。</p><div class="cgrid">${C.map((c,k)=>{const n=seen[c]||0;return `<div class="ci ${n?"":"lock"}"><canvas width="128" height="128" data-k="${k}"></canvas><div><b>${c}</b> <small>${ZH[c]}</small><p>${n?DESC[c]:"在值班中判對一次就會解鎖。"}</p>${n?`<p><small>常見追查方向：</small>${HINT[c]}</p>`:""}<small>判對過 ${n} 片</small></div></div>`}).join("")}</div>`;
     B.querySelectorAll("canvas").forEach(cv=>{const w=ex[+cv.dataset.k];if(w)draw(cv,w)})}
   else if(cxTab==="ppl")B.innerHTML=`<div class="cgrid">${["senior","lead","fse","mfg","early"].map(k=>{const c=CAST[k];return `<div class="ci"><div class="av" style="background:${c.color}">${c.ini}</div><div><b>${c.name}</b> <small>${c.role}</small><p>${c.about}</p></div></div>`}).join("")}</div>`;
@@ -1128,7 +1128,7 @@ $("#aboutBtn").onclick=()=>sysBox("關於","晶圓圖來自公開資料集 WM-81
 document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{$("#roles").hidden=true;startGame(true,b.dataset.role)});
 $("#newBtn").onclick=()=>sysBox("從頭開始？","會清掉目前存檔的進度。",[["從頭開始",()=>{store.del("wn_save");homeInit();showMenu(false)}],["取消",()=>{}]]);
 sndUI();homeInit();$("#goBtn").disabled=true;$("#goBtn").textContent="載入中…";
-fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;loadPool();for(const l of d.lots)for(const w of l.w){decode(w);wById[w.id]=w}
+fetch("wafers.json").then(r=>r.json()).then(d=>{DATA=d;loadPool();for(const l of d.lots)for(const w of l.w){decode(w);wById[w.id]=w};for(const w of (d.lesson||[])){decode(w);if(!wById[w.id])wById[w.id]=w}
   const nice=DATA.lots.flatMap(l=>l.w).filter(w=>(w.y===4||w.y===2||w.y===1)&&w.pred===w.y&&w.conf>.9);homeW=nice.length?nice[Math.floor(Math.random()*nice.length)]:DATA.lots[0].w[0];decode(homeW);$("#goBtn").disabled=false;homeInit();requestAnimationFrame(homeLoop)})
  .catch(()=>{$("#goBtn").textContent="載入失敗，請重新整理"});
 window.__wn={get ST(){return ST}};
