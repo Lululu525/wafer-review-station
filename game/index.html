@@ -185,7 +185,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
   <div class="sta" id="sta" title="體力：低於 30% 看東西會模糊，低於 20% 一定要先去喝咖啡"><i><b id="staB" style="width:100%"></b></i><span id="staT">體力 100%</span></div>
   <span class="chip" id="chip" hidden>DRY-07 停機</span>
   <div class="money" id="money" title="時薪 NT$196 照上班時數累積；出錯會扣薪"><b id="mny">NT$0</b><span>今天薪水・時薪 196</span></div>
-  <div class="meters"><button class="btn btn-g snd" type="button" aria-pressed="true">聲音：開</button><button class="btn btn-g" id="codexHud" type="button">圖鑑</button><button class="btn btn-g" id="homeHud" type="button">主頁</button></div>
+  <div class="meters"><button class="btn btn-g snd" type="button" aria-pressed="true">聲音：開</button><button class="btn btn-g mus" type="button" aria-pressed="true">音樂：開</button><button class="btn btn-g" id="codexHud" type="button">圖鑑</button><button class="btn btn-g" id="homeHud" type="button">主頁</button></div>
 </header>
 <div class="guide" id="guide" role="status" hidden><span class="k">下一步</span><span class="t" id="gT"></span><button class="btn btn-p" id="gGo" type="button">帶我去</button></div>
 
@@ -284,6 +284,7 @@ dl.gl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 16px;margin:0
       <button class="mi" id="newBtn" type="button" hidden>重新開始</button>
       <button class="mi" id="codexHome" type="button">圖鑑</button>
       <button class="mi snd" type="button" aria-pressed="true">聲音：開</button>
+      <button class="mi mus" type="button" aria-pressed="true">音樂：開</button>
       <button class="mi" id="aboutBtn" type="button">關於</button>
     </nav>
     <div class="roles" id="roles" hidden>
@@ -353,8 +354,46 @@ function sfx(t){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webki
   const f={ok:[660,990],no:[220,150],ring:[900,900],blip:[520,560],card:[392,523],end:[523,784]}[t]||[440,440];o.type=t==="no"?"sawtooth":"sine";
   o.frequency.setValueAtTime(f[0],n);o.frequency.linearRampToValueAtTime(f[1],n+.15);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(t==="blip"?.04:.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+(t==="ring"?.45:.25));
   o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.5)}catch(e){}}
-function sndUI(){document.querySelectorAll(".snd").forEach(b=>{b.textContent="聲音："+(snd?"開":"關");b.setAttribute("aria-pressed",snd)})}
+function sndUI(){const sm=innerWidth<600;document.querySelectorAll(".snd").forEach(b=>{const hud=!b.classList.contains("mi");b.textContent=sm&&hud?(snd?"🔊":"🔇"):"聲音："+(snd?"開":"關");b.setAttribute("aria-label","音效："+(snd?"開":"關"));b.setAttribute("aria-pressed",snd)})}
 document.addEventListener("click",e=>{const b=e.target.closest(".snd");if(b){snd=!snd;store.set("wn_sound",snd);sndUI();sfx("blip")}});
+/* ---- 背景音樂：瀏覽器即時合成的原創旋律（無外部音檔） ---- */
+let mus=store.get("wn_music",true);
+const BGM={on:false,t:0,step:0,mode:"",iv:null,out:null,lp:null,noise:null,
+  M:{title:{bpm:76,ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],arp:[0,1,2,1,0,1,2,1],bass:1,hat:0,kick:0,lp:1500,wave:"triangle",vol:.07},
+     night:{bpm:80,ch:[[57,60,64],[53,57,60],[50,53,57],[52,56,59]],arp:[0,2,1,2,0,2,1,2],bass:1,hat:0,kick:0,lp:1100,wave:"sine",vol:.08},
+     day:{bpm:96,ch:[[48,52,55],[55,59,62],[57,60,64],[53,57,60]],arp:[0,1,2,0,1,2,1,0],bass:1,hat:1,kick:1,lp:2600,wave:"triangle",vol:.07},
+     rush:{bpm:128,ch:[[57,60,64],[57,60,64],[53,57,60],[55,59,62]],arp:[0,2,0,2,1,2,1,2],bass:2,hat:2,kick:1,lp:3000,wave:"square",vol:.05}}};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function bgmMode(){if(!$("#home").hidden||!$("#end").hidden||!ST||$("#room").hidden)return"title";
+  const t=ST.d&&ST.d.rt;if(t&&!t.over)return"rush";return ROLES[ST.role]&&ROLES[ST.role].day?"day":"night"}
+function bgmTone(f,t,dur,type,vol,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(BGM.lp);o.start(t);o.stop(t+dur+.05)}
+function bgmHat(t,v){const s=AC.createBufferSource(),g=AC.createGain(),h=AC.createBiquadFilter();h.type="highpass";h.frequency.value=7000;s.buffer=BGM.noise;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(h).connect(g).connect(BGM.out);s.start(t);s.stop(t+.06)}
+function bgmKick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(BGM.out);o.start(t);o.stop(t+.2)}
+function bgmTick(){if(!BGM.on)return;const ahead=AC.currentTime+.25;
+  while(BGM.t<ahead){const s=BGM.step%8;if(s===0){const m=bgmMode();if(m!==BGM.mode){BGM.mode=m;BGM.lp.frequency.setTargetAtTime(BGM.M[m].lp,BGM.t,.3);BGM.out.gain.setTargetAtTime(BGM.M[m].vol,BGM.t,.4)}}
+    const P=BGM.M[BGM.mode],dt=60/P.bpm/2,bar=Math.floor(BGM.step/8),ch=P.ch[bar%4],t=BGM.t;
+    if(s===0)ch.forEach(n=>bgmTone(hz(n),t,dt*8.2,"sine",.16,dt*2));
+    bgmTone(hz(ch[P.arp[s]]+12),t,dt*1.6,P.wave,P.wave==="square"?.08:.18);
+    if(P.bass===2?s%2===0:(s===0||s===4))bgmTone(hz(ch[0]-12),t,dt*(P.bass===2?1.5:3.5),"triangle",.35);
+    if(P.hat===2||(P.hat===1&&(s===2||s===6)))bgmHat(t,P.hat===2?.08:.06);
+    if(P.kick&&(s===0||s===4))bgmKick(t);
+    BGM.step++;BGM.t+=dt}}
+function bgmStart(){if(!mus||BGM.on)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  if(!BGM.out){BGM.out=AC.createGain();BGM.out.gain.value=.0001;BGM.lp=AC.createBiquadFilter();BGM.lp.type="lowpass";BGM.lp.Q.value=.4;BGM.lp.connect(BGM.out);BGM.out.connect(AC.destination);
+    const n=AC.createBuffer(1,AC.sampleRate*.1,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;BGM.noise=n}
+  BGM.on=true;BGM.mode="";BGM.step=0;BGM.t=AC.currentTime+.1;BGM.iv=setInterval(bgmTick,80);bgmTick()}catch(e){}}
+function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.iv);try{BGM.out.gain.cancelScheduledValues(AC.currentTime);BGM.out.gain.setTargetAtTime(.0001,AC.currentTime,.15)}catch(e){}}
+function musUI(){const sm=innerWidth<600;document.querySelectorAll(".mus").forEach(b=>{const hud=!b.classList.contains("mi");b.textContent=sm&&hud?(mus?"🎵":"🎵✕"):"音樂："+(mus?"開":"關");b.setAttribute("aria-label","背景音樂："+(mus?"開":"關"));b.setAttribute("aria-pressed",mus)})}
+addEventListener("resize",()=>{sndUI();musUI()});
+document.addEventListener("click",e=>{const b=e.target.closest(".mus");if(b){mus=!mus;store.set("wn_music",mus);musUI();mus?bgmStart():bgmStop();return}if(mus)bgmStart()});
+document.addEventListener("keydown",()=>{if(mus)bgmStart()});
+document.addEventListener("visibilitychange",()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
+musUI();
+
 
 /* ---------- 晶圓資料與繪圖 ---------- */
 function decode(w){if(w._m)return w;const b=atob(w.m),m=new Uint8Array(4096);for(let i=0;i<b.length;i++){const v=b.charCodeAt(i);m[i*4]=v>>6;m[i*4+1]=(v>>4)&3;m[i*4+2]=(v>>2)&3;m[i*4+3]=v&3}
